@@ -109,8 +109,9 @@ test('watchdog --pick — 판정과 집기가 한 명령: 첫 줄 work, 둘째 �
     assert.equal(b.card('첫째.md').status, 'doing');
     assert.equal(b.card('둘째.md').status, 'todo', '한 발사는 한 장만 집는다');
 
+    // 남은 분수는 분 경계를 넘으면 1 줄어든다(claimed_at은 분 단위) — 59·60 둘 다 옳다
     const again = b.run(['watchdog', '--pick']);
-    assert.ok(b.firstLine(again).startsWith("exit alive — doing '첫째' 클레임 살아 있음(watchdog, 60분 남음)"), `두 번째 발사는 물러난다:\n${again.stdout}`);
+    assert.match(b.firstLine(again), /^exit alive — doing '첫째' 클레임 살아 있음\(watchdog, (59|60)분 남음\)/, `두 번째 발사는 물러난다:\n${again.stdout}`);
     assert.equal(b.card('둘째.md').status, 'todo', '겹친 발사가 두 번째 카드를 집지 않는다');
   } finally { b.cleanup(); }
 });
@@ -124,10 +125,11 @@ test('고아 재집기 — ordinal 순으로, 이전 클레임과 만료 시간�
       b.expireClaim(`${t}.md`);
     }
     b.ageActivity(30);
+    // 만료 분수는 분 경계를 넘으면 1 늘어난다(claimed_at은 분 단위) — 120·121 둘 다 옳다
     const ro = b.run(['watchdog']);
-    assert.ok(b.firstLine(ro).startsWith('work — "고아A" 재집기 가능(이전 클레임 dead-session·만료 120분)'), `첫 줄:\n${ro.stdout}`);
+    assert.match(b.firstLine(ro), /^work — "고아A" 재집기 가능\(이전 클레임 dead-session·만료 (120|121)분\)/, `첫 줄:\n${ro.stdout}`);
     const r = b.run(['watchdog', '--pick']);
-    assert.ok(b.firstLine(r).startsWith('work — "고아A" 재집기 완료(이전 클레임 dead-session·만료 120분)'), `첫 줄:\n${r.stdout}`);
+    assert.match(b.firstLine(r), /^work — "고아A" 재집기 완료\(이전 클레임 dead-session·만료 (120|121)분\)/, `첫 줄:\n${r.stdout}`);
     assert.equal(b.card('고아A.md').claimed_by, 'watchdog');
     assert.equal(b.card('고아B.md').claimed_by, 'dead-session', '나머지 고아는 그대로');
     const body = fs.readFileSync(path.join(b.cardsDir, '고아A.md'), 'utf8');
@@ -147,7 +149,7 @@ test('살아 있는 클레임이 고아보다 앞선다 — 고아가 있어도 
     b.expireClaim('고아.md');
     b.ageActivity(30);
     const r = b.run(['watchdog', '--pick']);
-    assert.ok(b.firstLine(r).startsWith("exit alive — doing '살아' 클레임 살아 있음(x, 60분 남음)"), `첫 줄:\n${r.stdout}`);
+    assert.match(b.firstLine(r), /^exit alive — doing '살아' 클레임 살아 있음\(x, (59|60)분 남음\)/, `첫 줄:\n${r.stdout}`);
     assert.equal(b.card('고아.md').claimed_by, 'dead', '고아를 건드리지 않는다');
   } finally { b.cleanup(); }
 });
@@ -157,7 +159,7 @@ test('최근 보드 활동 — 20분 안이면 alive, 지나면 보드가 정한
   try {
     b.newCard('첫째');
     const fresh = b.run(['watchdog', '--pick']);
-    assert.ok(b.firstLine(fresh).startsWith("exit alive — 보드 활동 0분 전(created '첫째')"), `첫 줄:\n${fresh.stdout}`);
+    assert.match(b.firstLine(fresh), /^exit alive — 보드 활동 (0|1)분 전\(created '첫째'\)/, `첫 줄:\n${fresh.stdout}`);
     assert.equal(b.card('첫째.md').status, 'todo', '집지 않는다');
     b.ageActivity(19);
     const nineteen = b.run(['watchdog']);

@@ -62,15 +62,21 @@ That's it. The agent does the rest.
 | `llm-wiki reopen <title> --why "…"` | QA: revert a fake-done card back to doing |
 | `llm-wiki verdict <title> --outcome adopted\|rejected\|superseded --why "…"` | Attach a **post-hoc route/product verdict** to a TERMINATED card (done/superseded/abandoned) — status and folder untouched, append-only (frontmatter `outcome`/`outcome_at` + Result line + activity `verdict`/`milestone-verdict`; re-verdicts stack as lines, latest wins in frontmatter). **A milestone auto-completing means WORK FINISHED, not adoption** — the verdict arrives later and this command is its home. Active cards are rejected (their verdict goes into `done --result`). `board report` separates verdict-ed milestones from the done count into adopted/rejected/superseded |
 | `llm-wiki wait [--for handoff\|done\|any\|stall] [--since <ISO>] [--timeout <s>] [--stall-min <m>] [--json]` | Block until a board event, then exit — **exit codes are the contract: 0 = event (one line to stdout), 2 = timeout (nothing printed), 1 = error**; callers re-arm on 2 and act on 0. `--for` picks the event (`handoff` default; `stall` fires after `--stall-min` minutes of silence, default 20). `--since` (default: now) is checked *before* waiting starts, so events that piled up while the caller was busy are returned immediately. Read-only; timestamp-based (survives wholesale `activity.jsonl` rewrites), skips broken lines, waits for the file to exist, `fs.watch` + 5s poll fallback (junction-safe) |
+| `llm-wiki watchdog [--pick] [--dir "<dir>"]` | Quota watchdog for unattended overnight loops — **the first stdout line is the contract**: `exit <hold\|alive\|idle\|error> — …` (hands off; print it and stop) or `work — "<title>" …` (with `--pick` the card is **already claimed** as `watchdog` — run the `work-loop` skill on it). **No arming switch**: unless someone is alive (a live claim, board activity / an llm-wiki command / a tracked-file edit within the last 20 min) or the workspace is on `hold`, the board decides the night — dead sessions' cards (expired claims) are reclaimed first, then the next card. Subcommands: `hold ["why"]` / `release` (the CLI-owned `.zcode/overnight/TASK.md`), `register` (prints the canonical automation title/cron/prompt — paste verbatim; a registered prompt is a frozen copy, so re-register when the contract version changes). Verdict and pick share one board lock; every verdict exits 0 |
 
-`search`, `lint`, `compile list|index`, `board report`, `pick` accept `--json` (a `{schemaVersion: 1, kind: …}` envelope for scripts and skills). `wait --json` is different by design: it prints the matched event itself as one JSON line (or a `{action: "stall", …}` line), because callers parse that line directly.
+`search`, `lint`, `compile list|index`, `board report`, `pick`, `watchdog` accept `--json` (a `{schemaVersion: 1, kind: …}` envelope for scripts and skills). `wait --json` is different by design: it prints the matched event itself as one JSON line (or a `{action: "stall", …}` line), because callers parse that line directly.
 
 Any subcommand accepts `--help`/`-h` anywhere in its args: it prints that command's usage and exits 0 without touching the board — exploring a command must never mutate cards. Every board and card command also rejects unknown flags (`모르는 플래그`), so a typo'd flag fails loudly instead of silently no-oping.
 
 ```bash
 # overnight re-arm loop: wake on the next handoff parked after midnight; silent exit 2 after an hour
 llm-wiki wait --for handoff --since 2026-09-12T00:00:00Z --timeout 3600 --json
+
+# nightly watchdog: the first line decides — `exit …` hands off, `work …` means a card is already claimed
+llm-wiki watchdog --pick
 ```
+
+**Overnight watchdog.** Unattended loops die at night (model quota, a session that stops mid-card). Register a host automation that runs `llm-wiki watchdog --pick` every 15 minutes from 21:00 to 09:00 — `llm-wiki watchdog register` prints the exact title, cron and prompt to paste. There is nothing to arm: with no live session (a live claim, board activity, an llm-wiki command or a tracked-file edit within the last 20 minutes) the board decides the night — expired-claim cards are reclaimed first, then the next card, until the loop's stop rule. `llm-wiki watchdog hold "why"` silences a workspace; every verdict lands in `.zcode/overnight/watchdog.log`, and `llm-wiki board` shows `hold` and the last verdict.
 
 ## What `init` creates
 

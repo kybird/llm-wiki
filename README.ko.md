@@ -62,15 +62,21 @@ npm install @tobilu/qmd
 | `llm-wiki reopen <title> --why "…"` | QA: 가짜 done 카드를 doing으로 되돌린다 |
 | `llm-wiki verdict <제목> --outcome adopted\|rejected\|superseded --why "…"` | 종결(done/superseded/abandoned) 카드에 노선/제품 판정을 **사후 부착** — 상태·폴더 불변, append-only(프론트매터 `outcome`/`outcome_at` + Result 라인 + 활동 로그 `verdict`/`milestone-verdict`). 재판정은 최신이 frontmatter를 이기고 이력은 Result 라인으로 누적. **마일스톤 전원 종결 자동완료는 "작업 완결"이지 채택 성공이 아니다** — 판정은 늦게 도착하고 이 명령이 그 자리다. 활성 카드는 거부(살아 있는 카드의 판정은 `done --result`에 담는다). `board report`는 판정 붙은 마일스톤을 done 카운트에서 분리해 adopted/rejected/superseded로 집계한다 |
 | `llm-wiki wait [--for handoff\|done\|any\|stall] [--since <ISO>] [--timeout <s>] [--stall-min <m>] [--json]` | 보드 이벤트까지 블록 후 종료 — **exit 코드가 계약: 0 = 이벤트(stdout 한 줄), 2 = 타임아웃(출력 없음), 1 = 에러**; 호출자는 2에서 재무장(re-arm)하고 0에서 행동한다. `--for`는 이벤트를 고른다(기본 `handoff`; `stall`은 `--stall-min`분 침묵 후 발화, 기본 20). `--since`(기본: 지금)은 대기 시작 *전*에 검사해서 호출자가 바쁜 동안 쌓인 이벤트도 즉시 돌려준다. 읽기 전용; 타임스탬프 기반(`activity.jsonl` 전면 재작성 생존), 깨진 줄 스킵, 파일 생김 대기, `fs.watch` + 5초 폴 폴백(접합부 안전) |
+| `llm-wiki watchdog [--pick] [--dir "<폴더>"]` | 밤샘 무인 루프의 쿼터 워치독 — **stdout 첫 줄이 계약**: `exit <hold\|alive\|idle\|error> — …`(손댈 것 없음 — 그 줄만 출력하고 멈춘다) 또는 `work — "<제목>" …`(`--pick`이면 카드를 **이미** `watchdog` 이름으로 집었다 — 그 카드로 `work-loop` 스킬을 돈다). **무장 스위치는 없다**: 살아 있는 세션(살아 있는 클레임, 최근 20분 안의 보드 활동·llm-wiki 명령·추적 파일 수정)이 없고 `hold`도 아니면 보드가 밤을 정한다 — 죽은 세션의 카드(만료 클레임)를 먼저 재집하고 다음 카드로 간다. 하위 명령: `hold ["사유"]` / `release`(CLI가 소유하는 `.zcode/overnight/TASK.md`), `register`(등록할 제목·cron·프롬프트를 완성형으로 출력 — 그대로 붙여넣는다. 등록본은 동결 사본이라 계약 버전이 오르면 재등록). 판정과 집기는 같은 보드 락, 판정은 언제나 exit 0 |
 
-`search`, `lint`, `compile list|index`, `board report`, `pick`은 `--json` 지원(스크립트·스킬용 `{schemaVersion: 1, kind: …}` 봉투). `wait --json`은 설계상 다르다: 호출자가 그 줄을 직접 파싱하기에, 매칭된 이벤트 자체를 한 JSON 줄로 출력한다(또는 `{action: "stall", …}` 줄).
+`search`, `lint`, `compile list|index`, `board report`, `pick`, `watchdog`은 `--json` 지원(스크립트·스킬용 `{schemaVersion: 1, kind: …}` 봉투). `wait --json`은 설계상 다르다: 호출자가 그 줄을 직접 파싱하기에, 매칭된 이벤트 자체를 한 JSON 줄로 출력한다(또는 `{action: "stall", …}` 줄).
 
 모든 서브커맨드는 인자 어디에서든 `--help`/`-h`를 받는다: 그 명령의 사용법을 출력하고 보드를 건드리지 않은 채 exit 0 — 명령 탐색이 카드를 바꿔선 안 된다. 모든 보드·카드 명령은 알 수 없는 플래그도 거부한다(에러: `모르는 플래그`) — 플래그 오타가 조용히 no-op 하는 대신 요란하게 실패한다.
 
 ```bash
 # 밤샘 재무장 루프: 자정 이후 주차된 다음 handoff에서 깨어난다; 1시간 뒤 조용히 exit 2
 llm-wiki wait --for handoff --since 2026-09-12T00:00:00Z --timeout 3600 --json
+
+# 밤샘 워치독: 첫 줄이 정한다 — `exit …`이면 손대지 않음, `work …`이면 카드를 이미 집었다
+llm-wiki watchdog --pick
 ```
+
+**밤샘 워치독.** 무인 루프는 밤에 죽는다(모델 쿼터, 카드 중간에 멈춘 세션). 21시~09시에 15분마다 `llm-wiki watchdog --pick`을 치는 호스트 자동화를 등록하면 된다 — `llm-wiki watchdog register`가 붙여넣을 제목·cron·프롬프트를 완성형으로 출력한다. 무장할 것은 없다: 살아 있는 세션(살아 있는 클레임, 최근 20분 안의 보드 활동·llm-wiki 명령·추적 파일 수정)이 없으면 보드가 밤을 정한다 — 만료 클레임 카드를 먼저 재집하고 다음 카드로, 루프의 정지 규칙까지 간다. `llm-wiki watchdog hold "사유"`로 워크스페이스를 조용히 만들고, 매 판정은 `.zcode/overnight/watchdog.log`에 쌓이며 `llm-wiki board`에 `hold`와 마지막 판정이 뜬다.
 
 ## `init`이 만드는 것
 
