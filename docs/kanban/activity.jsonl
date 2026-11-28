@@ -211,3 +211,10 @@
 {"ts":"2026-11-23T02:49:25.609Z","action":"created","title":"monitor 마일스톤 탭 구조화 — 활성 칸반·리스트·활동"}
 {"ts":"2026-11-23T02:49:50.359Z","action":"claimed","title":"monitor 마일스톤 탭 구조화 — 활성 칸반·리스트·활동","actor":"unnamed-agent"}
 {"ts":"2026-11-23T03:13:14.096Z","action":"done","title":"monitor 마일스톤 탭 구조화 — 활성 칸반·리스트·활동"}
+{"ts":"2026-11-27T23:56:50.571Z","action":"created","title":"워치독 무장 폐지 — 밤은 보드가 정한다"}
+{"ts":"2026-11-27T23:57:13.314Z","action":"created","title":"pick 재집기가 WIP 상한에 막히는 결함 수정"}
+{"ts":"2026-11-27T23:57:14.201Z","action":"created","title":"llm-wiki watchdog 판정 명령과 자동 heartbeat"}
+{"ts":"2026-11-27T23:57:15.053Z","action":"created","title":"work-loop 워치독 절차를 판정 명령에 얇게"}
+{"ts":"2026-11-27T23:57:15.658Z","action":"created","title":"워치독 무장 폐지 지식 기록"}
+{"ts":"2026-11-28T00:05:31.510Z","action":"claimed","title":"pick 재집기가 WIP 상한에 막히는 결함 수정","actor":"glm"}
+{"ts":"2026-11-28T00:12:53.979Z","action":"done","title":"pick 재집기가 WIP 상한에 막히는 결함 수정"}

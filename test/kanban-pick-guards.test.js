@@ -272,3 +272,157 @@ test('pick "<제목>" 위치인자 — 조용히 무시하지 않고 실패한�
     assert.equal(parse('타겟.md').status, 'doing', '--card 지정 집기는 불변');
   } finally { b.cleanup(); }
 });
+
+// ── WIP 상한과 재집기 (2026-11-28 실측 결함) ─────────────────────────────────
+// 고아(만료 클레임 doing)가 WIP 상한을 채운 밤에 보드는 "[클레임 만료 — 재집기 가능]"이라
+// 쓰는데 pick --card는 wip-limit, renew-claim은 "pick으로 다시 집어라"로 서로 밀어내며
+// 소유권을 옮길 길이 없었다. 재집기는 doing 수를 늘리지 않으므로 상한에 걸리지 않아야 한다.
+
+function localStamp(date) {
+  const pad = n => String(n).padStart(2, '0');
+  const off = -date.getTimezoneOffset();
+  const sign = off >= 0 ? '+' : '-';
+  const abs = Math.abs(off);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+}
+
+// 카드의 claimed_at을 3시간 전으로 되돌려 클레임을 만료시킨다(상한 기본 60분).
+function expireClaim(b, file) {
+  const p = path.join(b.cardsDir, file);
+  fs.writeFileSync(p, fs.readFileSync(p, 'utf8')
+    .replace(/^claimed_at:.*$/m, `claimed_at: ${localStamp(new Date(Date.now() - 3 * 3600 * 1000))}`));
+}
+
+test('WIP 상한을 고아가 채운 밤 — pick --card 로 재집기된다(고아 2장·WIP 2)', () => {
+  const b = makeBoard();
+  try {
+    for (const t of ['고아A', '고아B']) {
+      assert.equal(b.run(['card', 'new', t, '--ac', 'AC1']).status, 0);
+      assert.equal(b.run(['pick', '--card', t, '--claim', 'dead-session']).status, 0);
+      expireClaim(b, `${t}.md`);
+    }
+    const view = b.run(['board']).stdout;
+    assert.equal((view.match(/\[클레임 만료 — 재집기 가능\]/g) || []).length, 2, '사전 조건 — 고아 2장');
+
+    const r = b.run(['pick', '--claim', 'watchdog', '--card', '고아A']);
+    assert.ok(r.stdout.startsWith('PICKED:'), `집긴다(종전엔 No pickable card (wip-limit)):\n${r.stdout}`);
+    const parse = f => kanban.parseFrontmatter(fs.readFileSync(path.join(b.cardsDir, f), 'utf8'));
+    assert.equal(parse('고아A.md').claimed_by, 'watchdog', '소유권이 넘어간다');
+    assert.equal(parse('고아A.md').status, 'doing');
+    assert.equal(parse('고아B.md').claimed_by, 'dead-session', '나머지 고아는 그대로');
+    assert.equal(parse('고아B.md').status, 'doing', 'doing 수는 그대로 2 — 상한을 넘지 않는다');
+  } finally { b.cleanup(); }
+});
+
+test('WIP 상한 1·고아 1장 — 재집기 가능하다', () => {
+  const b = makeBoard();
+  try {
+    fs.writeFileSync(path.join(b.docRoot, 'kanban', 'board.yml'), 'wip_limits:\n  doing: 1\n');
+    assert.equal(b.run(['card', 'new', '외톨이', '--ac', 'AC1']).status, 0);
+    assert.equal(b.run(['pick', '--card', '외톨이', '--claim', 'dead']).status, 0);
+    expireClaim(b, '외톨이.md');
+    const r = b.run(['pick', '--card', '외톨이', '--claim', 'w']);
+    assert.ok(r.stdout.startsWith('PICKED:'), `집긴다:\n${r.stdout}`);
+  } finally { b.cleanup(); }
+});
+
+test('재집기 가능한 카드가 없는 WIP 포화 — 메시지·종료 코드는 종전 그대로', () => {
+  const b = makeBoard();
+  try {
+    for (const t of ['A', 'B', 'C']) assert.equal(b.run(['card', 'new', t, '--ac', 'AC1']).status, 0);
+    assert.equal(b.run(['pick', '--card', 'A', '--claim', 'w1']).status, 0);
+    assert.equal(b.run(['pick', '--card', 'B', '--claim', 'w2']).status, 0);
+    for (const argv of [['pick', '--card', 'C', '--claim', 'w3'], ['pick', '--claim', 'w3']]) {
+      const r = b.run(argv);
+      assert.equal(r.status, 0, `게이트 보고는 오류가 아니다: ${argv.join(' ')}`);
+      assert.ok(r.stdout.includes('No pickable card (wip-limit).'), `사유 코드: ${argv.join(' ')}`);
+      assert.ok(r.stdout.includes('doing WIP 상한 도달 (2/2) — 하던 카드를 먼저 종결하라.'), `종전 상세 문구: ${argv.join(' ')}`);
+    }
+  } finally { b.cleanup(); }
+});
+
+test('WIP 포화에서 pick --card <todo>는 고아가 있어도 거부된다', () => {
+  const b = makeBoard();
+  try {
+    for (const t of ['살아', '고아', '새카드']) assert.equal(b.run(['card', 'new', t, '--ac', 'AC1']).status, 0);
+    assert.equal(b.run(['pick', '--card', '살아', '--claim', 'w1']).status, 0);
+    assert.equal(b.run(['pick', '--card', '고아', '--claim', 'dead']).status, 0);
+    expireClaim(b, '고아.md');
+    const r = b.run(['pick', '--card', '새카드', '--claim', 'w2']);
+    assert.ok(r.stdout.includes('wip-limit'), '새 카드는 상한에 걸린다');
+    assert.ok(!r.stdout.includes('PICKED'), '집히지 않는다');
+  } finally { b.cleanup(); }
+});
+
+test('pick --card 없이 — WIP 포화면 재집기 가능한 고아만 후보다', () => {
+  const b = makeBoard();
+  try {
+    for (const t of ['살아', '고아']) assert.equal(b.run(['card', 'new', t, '--ac', 'AC1']).status, 0);
+    assert.equal(b.run(['pick', '--card', '살아', '--claim', 'w1']).status, 0);
+    assert.equal(b.run(['pick', '--card', '고아', '--claim', 'dead']).status, 0);
+    expireClaim(b, '고아.md');
+    const r = b.run(['pick', '--claim', 'w2']);
+    assert.ok(r.stdout.startsWith('PICKED:') && r.stdout.includes('고아.md'), `고아를 재집기한다:\n${r.stdout}`);
+    const parse = f => kanban.parseFrontmatter(fs.readFileSync(path.join(b.cardsDir, f), 'utf8'));
+    assert.equal(parse('고아.md').claimed_by, 'w2');
+    assert.equal(parse('살아.md').claimed_by, 'w1', '살아 있는 클레임은 건드리지 않는다');
+  } finally { b.cleanup(); }
+});
+
+test('재집기의 흔적 — Notes에 RECLAIMED, 활동 로그 claimed 이벤트에 사유', () => {
+  const b = makeBoard();
+  try {
+    assert.equal(b.run(['card', 'new', '넘어간카드', '--ac', 'AC1']).status, 0);
+    assert.equal(b.run(['pick', '--card', '넘어간카드', '--claim', 'dead']).status, 0);
+    expireClaim(b, '넘어간카드.md');
+    const r = b.run(['pick', '--card', '넘어간카드', '--claim', 'watchdog']);
+    assert.ok(r.stdout.startsWith('PICKED:') && r.stdout.includes('이 카드는 재집기다'), `집은 순간에 재집기임을 알린다:\n${r.stdout}`);
+    const card = fs.readFileSync(path.join(b.cardsDir, '넘어간카드.md'), 'utf8');
+    assert.ok(/— RECLAIMED: 'dead'의 만료 클레임\(.*만료 \d+분\)을 'watchdog'이 재집기/.test(card), `Notes에 흔적:\n${card}`);
+    const events = kanban.readActivity({ activityPath: b.activityPath });
+    const last = events[events.length - 1];
+    assert.equal(last.action, 'claimed', 'action은 기존 그대로(소비자가 아는 동작만)');
+    assert.equal(last.actor, 'watchdog');
+    assert.ok(String(last.detail).includes("재집기 — 'dead'의 만료 클레임"), '사유가 detail에 실린다');
+  } finally { b.cleanup(); }
+});
+
+test('미클레임 doing(reopen)의 재집기 — RECLAIMED 줄과 reclaimed:true', () => {
+  const b = makeBoard();
+  try {
+    assert.equal(b.run(['card', 'new', '되돌림', '--ac', 'AC1']).status, 0);
+    assert.equal(b.run(['pick', '--card', '되돌림', '--claim', 'a']).status, 0);
+    assert.equal(b.run(['card', 'edit', '되돌림', '--check-ac', '1']).status, 0);
+    assert.equal(b.run(['done', '되돌림', '--result', 'r']).status, 0);
+    assert.equal(b.run(['reopen', '되돌림', '--why', '가짜 완료']).status, 0);
+    const j = JSON.parse(b.run(['pick', '--card', '되돌림', '--claim', 'w', '--json']).stdout);
+    assert.equal(j.picked.reclaimed, true);
+    assert.equal(j.reason, null);
+    assert.ok(fs.readFileSync(path.join(b.cardsDir, '되돌림.md'), 'utf8').includes('RECLAIMED: 미클레임 doing 카드를'));
+  } finally { b.cleanup(); }
+});
+
+test('PICKED 출력 — 첫 줄은 PICKED, 둘째 줄이 클레임 만료 시각과 renew 안내다', () => {
+  const b = makeBoard();
+  try {
+    assert.equal(b.run(['card', 'new', '안내', '--ac', 'AC1']).status, 0);
+    const lines = b.run(['pick', '--card', '안내', '--claim', 't']).stdout.split(/\r?\n/);
+    assert.ok(lines[0].startsWith('PICKED:'), '첫 줄은 PICKED');
+    assert.ok(lines[1].startsWith('클레임 만료: ') && lines[1].includes('(상한 60분)') && lines[1].includes('--renew-claim'),
+      `둘째 줄이 안내다:\n${lines[1]}`);
+    assert.equal(lines[2], '---', '그 아래는 종전대로 카드 본문');
+  } finally { b.cleanup(); }
+});
+
+test('pick --json — claimedAt·claimExpiresAt·reclaimed 필드', () => {
+  const b = makeBoard();
+  try {
+    assert.equal(b.run(['card', 'new', '제이슨', '--ac', 'AC1']).status, 0);
+    const j = JSON.parse(b.run(['pick', '--card', '제이슨', '--claim', 't', '--json']).stdout);
+    assert.equal(j.kind, 'kanban-pick');
+    assert.equal(j.picked.reclaimed, false);
+    assert.match(j.picked.claimExpiresAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+    assert.equal(j.picked.claimedAt, kanban.parseFrontmatter(fs.readFileSync(path.join(b.cardsDir, '제이슨.md'), 'utf8')).claimed_at);
+  } finally { b.cleanup(); }
+});
