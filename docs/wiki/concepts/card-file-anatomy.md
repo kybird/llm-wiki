@@ -45,6 +45,14 @@ sections Map에는 없다 — "헤더=섹션"이라는 자연스러운 모델이
   자동 반영"은 작업 완결(lifecycle)이지 노선/제품 판정(outcome)이 아니다 — 두 사건이
   같은 필드를 공유하지 않는 것이 이 스키마의 요점(TTSTextViewer 오독 사고의 수습).
   `board report`는 이 필드가 있는 마일스톤을 done 카운트에서 분리 집계한다.
+- **클레임은 만료 있는 협동 락**(기본 60분, `claim_timeout_minutes`) — 만료·미클레임 `doing`
+  카드는 `pick --claim <이름> --card "<제목>"`으로 재집기할 수 있고, 재집기는 doing 수를 늘리지
+  않으므로 WIP 상한에 걸리지 않는다(2026-11-28: 상한 검사가 후보 선택 앞에 있어 고아가 상한을
+  채운 밤엔 보드는 "[클레임 만료 — 재집기 가능]"이라 쓰는데 pick은 wip-limit로 막았다).
+  재집기는 Notes에 `RECLAIMED:` 줄과 활동 로그 claimed 이벤트의 detail로 흔적을 남기고,
+  `PICKED` 둘째 줄에 클레임 만료 시각을 찍는다 — 원 소유자의 세션이 살아 돌아왔을 때 자기
+  카드가 넘어간 사실을 보드에서 읽게 하기 위해서다(reopen의 `REVERTED`·unpick의 `UNPICKED`와
+  같은 자리맞춤). 워치독의 인계가 이 경로를 쓴다 — [[quota-watchdog]].
 
 ## Related
 
@@ -57,4 +65,5 @@ sections Map에는 없다 — "헤더=섹션"이라는 자연스러운 모델이
 - Evidence: doc/raw/2026-09-16.md Case 6 — 디버그 실측 `sections keys: [ 'Plan', 'Notes', 'Handoff', 'Result' ]`, `sections.get('Goal')` → undefined
 - 확장(2026-09-19): `hash:281d97d` — doc/raw/2026-09-18.md Case 2 — kind·milestone 필드 문서화 + 종결 소속 가드(쌍 경로)
 - 확장(2026-10-11): `hash:d9423be` — docs/raw/2026-10-11.md Case 1 — 판정 필드 outcome·outcome_at 문서화(verdict 명령, 종결 카드 사후 판정 경로)
+- 확장(2026-11-28): `hash:ee4ad40` — docs/raw/2026-11-28.md Case 4 — 재집기와 WIP 상한 결함, RECLAIMED 흔적, 만료 안내
 - 구조 실장: lib/kanban.js parseBody·serializeCard

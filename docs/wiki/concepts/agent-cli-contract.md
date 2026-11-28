@@ -83,10 +83,22 @@ aliases: [CLI 계약, silent no-op, 무조건 성공 보고, 모르는 플래그
   무시하고 ordinal 순 첫 eligible 카드를 집던 조용한 오집은 "위치인자 거부"로 전환됐다
   (2026-11-21 실측: `✗ pick은 위치인자를 받지 않는다 — 지정 집기는 pick --card`).
   문서화는 함정을 못 막고 가드만 막는다 — 같은 날 init 가드(0046723)도 함께.
+- **판정·집기 출력은 첫 줄이 계약이다**(2026-11-28, `hash:ac118d8` — llm-wiki watchdog):
+  모델이 읽고 분기하는 출력은 `exit …`/`work …`처럼 **첫 줄의 첫 토큰**으로 뜻을 정하고 그
+  줄 하나만 stdout에 놓는다. ① `pick`은 성공 시 **카드 본문 전체를 출력**하므로
+  `No pickable card` 같은 부분 문자열로 결과를 판독하면 본문에 그 문자열이 있는 카드에서
+  집은 뒤 "실패"로 오판한다 — 첫 줄로만 판독하고 판정과 집기를 한 명령(한 락)으로 합쳐 아예
+  판독할 것을 없앴다. ② 판정 토큰에는 다른 명령어로 오인될 동사를 쓰지 않는다
+  (`work resume "X"`를 보고 모델이 `llm-wiki resume "X"`를 칠 수 있었다). ③ **멈추는 판정도
+  종료 코드 0** — 0이 아닌 종료는 모델을 진단으로 몰고, 보드 없는 폴더에서는 `init`을 권하는
+  종전 실패 메시지 대신 멈추는 판정을 내야 한다(init은 밤에 모르는 폴더에 스캐폴드를 흩뿌린다).
+  ④ 판정·집기 출력을 내는 명령은 auto-update 트리거에서 빼고 스스로 등록부를 갱신하지 않는다
+  — 배너도, 자기 활동 기록도 첫 줄 계약과 생존 판정을 깬다. 자세히는 [[quota-watchdog]].
 
 ### Grounding
 - Evidence: 이 문서의 각 항목에 hash·날짜 명시(위 본문)
 - [[2026-10-15]] Case 3 — pick 위치인자 무시 오집 실측(가드 이전 행동)
+- [[2026-11-28]] Case 2·6 — 판정을 산문에 두면 모델마다 다르게 읽힌다; 첫 줄 계약(`hash:ac118d8`)
 
 ### Related Knowledge
 - Patterns: [[always-merge-exact-matching]] · [[write-validation-matches-read-semantics]] · [[flush-before-exit]]

@@ -51,8 +51,30 @@ confidence: 5
 
 서버 파일 안 큰 템플릿 리터럴에 내장된 클라이언트 JS(예: `lib/kanban-monitor.js`)를 수정할 때 백틱을 넣으면 외부 리터럴이 거기서 닫혀 `SyntaxError: Unexpected identifier` — **bin이 로드 단계에서 죽는다**. 신호: 관련 없어 보이는 테스트 다수 동시 실패 = 로드 실패로 읽는다. 내장 스크립트에는 문자열 연결만 쓴다(실측: 한 줄 교체로 12개 테스트 동시 적화 → 연결로 즉시 133/133 복구).
 
+## 추가 규칙 — 서버 페이지 검증 함정 3종 (2026-11-23)
+
+"기능은 정상이라 결함이 숨는" 계열이다. (1) monitor 페이지는 백틱 템플릿 리터럴 안에 살아
+있어서 주석에든 문자열에든 리터럴 `\u0000` 텍스트를 쓰면 렌더링 순간 **진짜 NUL 바이트가
+페이지에 실린다** — 소스 파일엔 NUL이 없어 Edit 도구·node --check·구문 게이트(new Function)가
+전부 통과했다. 페이지 검증은 눈이 아니라 `renderMonitorPage().includes('\x00')`처럼 산물
+바이트를 직접 검사할 것. (2) IAB 웹뷰 엔진은 `display:-webkit-box`를 계산값에서 flow-root로
+흘려보내 `-webkit-line-clamp`가 조용히 무효다 — max-height 폴백 필수. (3) monitor 서버는 require
+시점 템플릿을 캐시한다 — 골격·CSS를 고친 뒤에는 브라우저 reload가 아니라 **서버 재시작**(1차
+실측 "클램프 안 됨"은 코드가 아니라 캐시 탓). Playwright locator click이 액션어빌리티 대기에서
+타임아웃 나면 `evaluate("el.click()")` 프로그램 클릭으로 논리 검증.
+
+같은 축의 넷째 함정(2026-11-28) — **bin의 사용법 문자열**: `printUsage()`의 큰 템플릿 리터럴에
+인라인 코드 백틱을 넣으면 리터럴이 거기서 닫혀 **모든 명령**이 로드 단계에서 죽는다:
+```
+SyntaxError: missing ) after argument list
+```
+사용법 문자열을 고칠 때마다 `node --check bin/llm-wiki.js`를 게이트로 돌린다(클라이언트
+스크립트와 달리 이쪽은 로드 전에 잡힌다).
+
 ## Grounding (References)
 
 - Git Context: `hash:fac5062` (수습 포함 커밋)
 - Evidence: doc/raw/2026-09-16.md Case 5 — 페이지 요약 줄 `연결 끊김 — 서버가 죽었거나 보드를 읽을 수 없다 (c is not defined)`, 실제 ReferenceError `c is not defined`
+- [[2026-11-23]] Case 2 — 템플릿 리터럴 `\u0000`이 NUL 바이트로 실림·IAB가 -webkit-box를 flow-root로·require 시점 캐시 (`hash:b21b498`)
+- [[2026-11-28]] Case 7 — bin 사용법 문자열의 백틱이 템플릿을 닫아 명령 전체가 죽음 (`hash:ac118d8`)
 - [[2026-10-15]] Case 2 — 임베디드 스크립트 백틱 → 외부 템플릿 조기 종료, bin 로드 사망(lib/kanban-monitor.js:607, 문자열 연결 수습 133/133)

@@ -30,15 +30,20 @@ auto-update의 사본 동기화 소스는 **실행 중인 바이너리의 패키
   재동기화(커밋 훅 직후마다 필요). 사본의 안정적 최신화는 publish + npm update로 글로벌을
   끌어올리면 핑퐁이 소멸하며 온다.
 - 세션이 즉시 필요로 하는 규칙은 사본이 아니라 git 추적 + 매 세션 상시 로드 표면(AGENTS.md)에
-  심는다 — [[quota-watchdog]] 시작 규칙을 AGENTS.md에 둔 근거.
+  심는다 — 계기는 [[quota-watchdog]]의 시작 규칙이었는데, 그 규칙 자체는 2026-11-28 v16에서
+  사라졌다(무장 전환 단계 폐지 — 지시로 지킬 수 없는 단계는 없애는 편이 빠르다, [[instruct-propagation]]).
+- **자동화 등록본은 어느 동기화 채널에도 타지 않는다**(2026-11-28): 워치독 발사 프롬프트는
+  등록 시점 템플릿의 동결 사본이라 스킬·CLI를 갱신해도 안 바뀐다 — 재등록까지가 한 단위다
+  ([[quota-watchdog]]).
 
 ## Related
 
 - [[publish-channel-separation]] — publish가 핑퐁을 끝낸다; 유보 중엔 지속(raw Case 5)
-- [[quota-watchdog]] — 사본 회귀와 무관하게 살아 있어야 하는 규칙의 배치 원칙 사례
+- [[quota-watchdog]] — 배치 원칙의 계기가 된 규칙(v16에서 그 단계 자체가 폐지) + 등록본이라는 동기화 채널 밖의 면
 
 ## Grounding (References)
 
 - [[2026-09-24]] Case 3 — skill-version v8→v10→v8 추이 실측, npm ls -g = 0.4.2 (confidence 5)
 - [[2026-09-24]] Case 5 — publish 유보 확정 → 핑퐁 지속 수용(0.6.0에서 소멸 예정)
+- [[2026-11-28]] Case 3 — 등록본은 등록 시점 템플릿의 동결 사본(`hash:88291ee`)
 - lib/auto-update.js — 사본 동기화 구현
