@@ -218,3 +218,5 @@
 {"ts":"2026-11-27T23:57:15.658Z","action":"created","title":"워치독 무장 폐지 지식 기록"}
 {"ts":"2026-11-28T00:05:31.510Z","action":"claimed","title":"pick 재집기가 WIP 상한에 막히는 결함 수정","actor":"glm"}
 {"ts":"2026-11-28T00:12:53.979Z","action":"done","title":"pick 재집기가 WIP 상한에 막히는 결함 수정"}
+{"ts":"2026-11-28T00:14:30.704Z","action":"claimed","title":"llm-wiki watchdog 판정 명령과 자동 heartbeat","actor":"glm"}
+{"ts":"2026-11-28T00:33:24.447Z","action":"done","title":"llm-wiki watchdog 판정 명령과 자동 heartbeat"}

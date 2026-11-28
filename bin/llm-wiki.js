@@ -9,6 +9,7 @@ const { init } = require('../lib/init');
 const kanbanCmd = require('../lib/kanban-cmd');
 const kanbanMonitor = require('../lib/kanban-monitor');
 const kanbanWait = require('../lib/kanban-wait');
+const kanbanWatchdog = require('../lib/kanban-watchdog');
 const skills = require('../lib/skills');
 const { findDocRoot } = require('../lib/find-doc-root');
 const { maybeMigrateDocDir } = require('../lib/migrate-doc-dir');
@@ -98,6 +99,17 @@ Kanban (cards are files; CLI is the only writer):
                                      재무장), 1 = 오류. 필터: handoff(기본) | done | any |
                                      stall(--stall-min 분 무활동 후 0, 기본 20). --since 생략
                                      시 지금 — 이후의 기존 이벤트는 대기 전에 먼저 검사한다
+  llm-wiki watchdog [--pick] [--dir "<dir>"]
+                                     Quota watchdog for unattended overnight loops — the FIRST
+                                     stdout line is the contract: \`exit <hold|alive|idle|error>
+                                     — …\` (hands off; print it and stop) or \`work — "<title>" …\`
+                                     (with --pick the card is ALREADY claimed as \`watchdog\` — run
+                                     the work-loop on it). No arming switch: unless someone is
+                                     alive (live claim, board activity / llm-wiki command /
+                                     tracked-file edit within the last 20 min) or TASK.md says
+                                     hold, the board decides the night. Subcommands:
+                                     hold ["why"] · release · register (prints the canonical
+                                     automation title/cron/prompt — paste verbatim)
 
 Optional:
   npm i @tobilu/qmd                  Enable semantic search (falls back to grep if absent)
@@ -105,7 +117,7 @@ Optional:
                                      command ("autoUpdate": false in llm-wiki.config.json,
                                      or LLM_WIKI_NO_AUTO_UPDATE=1, to opt out)
   --json                             Machine-readable output: {schemaVersion: 1, kind: ...}
-                                     (search, lint, compile list|index, board report, pick)
+                                     (search, lint, compile list|index, board report, pick, watchdog)
   LLM_WIKI_ROOT=/path                Override docs/ root location
   llm-wiki.config.json               { "projectName": "...", "collections": {...},
                                        "hooksPath": "templates/githooks",
@@ -128,7 +140,7 @@ const args = rest.filter(a => a !== '--json');
 // 전체 사용법으로 대신한다. return으로 자연 종료한다 — Windows 파이프 stdout은
 // 비동기라 process.exit은 마지막 줄을 지울 수 있다(kanban-wait 교훈).
 const KNOWN_SUBCOMMANDS = ['search', 'compile', 'lint', 'init', 'skills', 'board', 'monitor', 'card',
-  'pick', 'unpick', 'handoff', 'done', 'supersede', 'abandon', 'reopen', 'resume', 'verdict', 'wait'];
+  'pick', 'unpick', 'handoff', 'done', 'supersede', 'abandon', 'reopen', 'resume', 'verdict', 'wait', 'watchdog'];
 if (KNOWN_SUBCOMMANDS.includes(subcommand) && (args.includes('--help') || args.includes('-h'))) {
   const usageKey = subcommand === 'card' && ['new', 'show', 'edit'].includes(args[0]) ? `card ${args[0]}` : subcommand;
   const usage = kanbanCmd.USAGE[usageKey];
@@ -224,6 +236,11 @@ switch (subcommand) {
     break;
   case 'wait':
     kanbanWait.wait({ rest: args, json: jsonRequested });
+    break;
+  // auto-update 트리거 목록에 없다(wait·monitor와 같은 이유) — stdout 첫 줄이 판정 계약이고,
+  // 스스로 등록부 lastSeen을 갱신하면 자기를 살아 있는 세션으로 표시하게 된다.
+  case 'watchdog':
+    kanbanWatchdog.watchdog({ rest: args, json: jsonRequested });
     break;
   case '--help':
   case '-h':
