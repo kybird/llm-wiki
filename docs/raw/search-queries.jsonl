@@ -3,3 +3,7 @@
 {"ts":"2026-11-23T10:00:42.769Z","query":"qmd 컬렉션 경로 드리프트","grep":41,"semantic":2}
 {"ts":"2026-11-23T10:00:47.681Z","query":"qmd 컬렉션 경로 드리프트","grep":41,"semantic":2}
 {"ts":"2026-11-23T10:00:52.597Z","query":"qmd 컬렉션 경로 드리프트","grep":41,"semantic":2}
+{"ts":"2026-11-24T08:01:41.347Z","query":"검색 단서 회수 aliases 규모","grep":41,"semantic":2}
+{"ts":"2026-12-06T08:19:43.933Z","query":"CUDA","grep":9,"semantic":2}
+{"ts":"2026-12-06T15:04:39.699Z","query":"node-llama-cpp 3.22.4 패치","grep":13,"semantic":2}
+{"ts":"2026-12-06T15:04:52.462Z","query":"재현 안됨 같은 질의 1ms","grep":42,"semantic":2}

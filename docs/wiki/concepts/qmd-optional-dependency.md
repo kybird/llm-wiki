@@ -29,12 +29,20 @@ aliases: [semantic search optional, findQmd, QMD 설치 위치]
   0건 색인" 경고를 update 출력 캡처 없이 검출하는 통로다. 하위명령: add/list/remove/rename/show.
   관련 사고: [[layout-migration]]의 9일 조용한 실패 — 경로·카운트 검증 없는 "✓ synced"는
   성공이 아니라 침묵이다.
+- **사본 관리의 2단계 정리(2026-11-23·2026-12-06)**: ①그림자 — findQmd 고정 발견 순서가
+  cwd 사구본(2.8.3)을 골라 처방을 무력화하던 것을 "후보 중 최신 우선"으로 수리. ②상류 고정 —
+  qmd가 n-l-c를 `"3.22.3"` 정확 고정한 탓에 상류 수리(3.22.4)가 배포로 도달하지 못할 때는
+  **qmd 사본 디렉터리 안에서** `npm i node-llama-cpp@3.22.4 --no-save`로 기계 로컬 패치
+  (레포 루트에서 심으면 npm이 중첩 3.22.3을 새로 심어 우회됨). 결함·수리 이력은
+  [[qmd-reranker-fake-oom]].
 
 ### Grounding
 - Evidence: lib/find-qmd.js · `qmd collection list`/`collection show ttswiki` 실측 출력
 - [[2026-11-07]] Case 2 — list 미노출·show 노출 분리 발견, Files 파싱 통로 (confidence 5)
 - [[2026-09-02]] Case 2 — 글로벌 설치=전 머신 활성화·'No semantic results' 3단 진단·버베이티 질의 91~94% 실측 (confidence 5)
 - [[2026-09-22]] Case 2 — `qmd search`=BM25 vs `qmd query`=확장+리랭크 분리, "Semantic" 라벨 실측 경고 (confidence 5)
+- [[2026-11-23]] Case 3 — 해석 그림자: 2.9.0인데도 재발, findQmd 최신 우선 수리(2단계는 죽은 코드·3단계 cwd가 범인)
+- [[2026-12-06]] Case 1 — 상류 고정: qmd의 3.22.3 핀 때문에 3.22.4 수리 미도달, 기계 로컬 패치 레시피
 
 ### Related Knowledge
 - Patterns: [[always-merge-exact-matching]]

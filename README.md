@@ -192,6 +192,15 @@ This lets you target multiple agent CLIs from one canonical source. If you don't
 
 Grep always runs — semantic search is a supplement, never a replacement. First use downloads a ~300 MB embedding model to `~/.cache/qmd/models/`. For CUDA/build issues, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
+**Windows + NVIDIA**: if `search`/`compile` intermittently dies with `CUDA error: out of memory` (even with plenty of VRAM left), that's a node-llama-cpp 3.22.3 binary defect — qmd 2.9.0 pins that exact version. The fix lives in node-llama-cpp 3.22.4; until qmd ships it, apply the one-command local patch (run inside each qmd copy's directory):
+
+```bash
+cd <repo>/node_modules/@tobilu/qmd && npm i node-llama-cpp@3.22.4 --no-save
+cd "$(npm root -g)/@tobilu/qmd" && npm i node-llama-cpp@3.22.4 --no-save   # global copy, if used
+```
+
+Details, revert conditions and the verification command: [TROUBLESHOOTING.md](TROUBLESHOOTING.md) ("node-llama-cpp 고정 함정과 기계 로컬 패치").
+
 ## Development (this repo)
 
 This repo dogfoods itself:

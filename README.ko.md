@@ -173,6 +173,15 @@ llm-wiki search "foo"   →  패턴을 읽고 같은 실수의 반복을 피한�
 
 grep은 항상 실행된다 — 시맨틱 검색은 대체가 아니라 보조다. 첫 사용 시 ~300 MB 임베딩 모델을 `~/.cache/qmd/models/`에 내려받는다. CUDA/빌드 이슈는 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) 참조.
 
+**Windows + NVIDIA**: `search`/`compile`가 여유 VRAM이 남아도 간헐적으로 `CUDA error: out of memory`로 죽으면 node-llama-cpp 3.22.3 바이너리 결함이다 — qmd 2.9.0이 그 버전을 정확 고정 중이다. 수리는 node-llama-cpp 3.22.4에 있고, qmd가 싣기 전까지는 한 줄 기계 로컬 패치로 적용한다(**qmd 사본 디렉터리 안에서** 실행):
+
+```bash
+cd <레포>/node_modules/@tobilu/qmd && npm i node-llama-cpp@3.22.4 --no-save
+cd "$(npm root -g)/@tobilu/qmd" && npm i node-llama-cpp@3.22.4 --no-save   # 글로벌 사본을 쓰는 경우
+```
+
+세부 절차·되돌림 조건·버전 확인 명령은 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)의 "node-llama-cpp 고정 함정과 기계 로컬 패치" 섹션.
+
 ## 개발(이 레포)
 
 이 레포는 자기 자신을 도그푸딩한다:
