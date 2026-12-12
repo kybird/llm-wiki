@@ -9,3 +9,4 @@
 {"ts":"2026-12-06T15:04:52.462Z","query":"재현 안됨 같은 질의 1ms","grep":42,"semantic":2}
 {"ts":"2026-12-12T13:19:57.454Z","query":"아카이브 덮어쓰기를 거부한다","grep":2,"semantic":2}
 {"ts":"2026-12-12T13:20:07.785Z","query":"abandon done 아카이브","grep":18,"semantic":2}
+{"ts":"2026-12-12T13:41:21.393Z","query":"changelog 릴리스 노트","grep":8,"semantic":2}
