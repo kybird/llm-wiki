@@ -241,3 +241,5 @@
 {"ts":"2026-11-23T11:44:26.277Z","action":"created","title":"질의 로그 테스트 누수 — npm test가 진짜 search-queries.jsonl에 고정 질의를 쓴다"}
 {"ts":"2026-11-23T11:44:26.381Z","action":"claimed","title":"질의 로그 테스트 누수 — npm test가 진짜 search-queries.jsonl에 고정 질의를 쓴다","actor":"unnamed-agent"}
 {"ts":"2026-11-23T11:49:20.561Z","action":"done","title":"질의 로그 테스트 누수 — npm test가 진짜 search-queries.jsonl에 고정 질의를 쓴다"}
+{"ts":"2026-12-12T13:23:06.776Z","action":"created","title":"카드 종결 status·폴더 이중 진실원천 불일치 수리"}
+{"ts":"2026-12-12T13:29:43.260Z","action":"done","title":"카드 종결 status·폴더 이중 진실원천 불일치 수리"}
