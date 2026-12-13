@@ -10,3 +10,5 @@
 {"ts":"2026-12-12T13:19:57.454Z","query":"아카이브 덮어쓰기를 거부한다","grep":2,"semantic":2}
 {"ts":"2026-12-12T13:20:07.785Z","query":"abandon done 아카이브","grep":18,"semantic":2}
 {"ts":"2026-12-12T13:41:21.393Z","query":"changelog 릴리스 노트","grep":8,"semantic":2}
+{"ts":"2026-12-13T03:19:55.307Z","query":"쿼터 워치독 역할 밤샘 무인 루프 복구","grep":25,"semantic":2}
+{"ts":"2026-12-13T03:38:20.137Z","query":"npm publish 발행 전 점검 npm version minor 태그 push","grep":44,"semantic":2}
