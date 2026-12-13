@@ -24,9 +24,21 @@ const { version: PKG_VERSION } = require('../package.json');
 const PKG_ROOT = path.join(__dirname, '..');
 const WIN32_ONLY = { skip: process.platform !== 'win32' && '결함 좌표는 win32 CUDA 프리빌트 — 패치는 win32에서만 켜진다' };
 
+// 이 파일이 만든 임시 디렉터리의 대장 — 테스트가 전부 끝나면 치운다. 둔 채로 두면 실행마다
+// 홈·레포 골격이 OS 임시 폴더에 쌓인다(2026-12-13 실측: 13회 실행에 199개).
+const CREATED = [];
+
 function tmpdir(prefix) {
-  return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  CREATED.push(d);
+  return d;
 }
+
+test.after(() => {
+  for (const d of CREATED) {
+    try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 잠긴 파일은 받아쓰기로 — 다음 실행에 사라진다 */ }
+  }
+});
 
 // ── 순수 로직(nlcPatchCore) — 스탬프는 메모리, 시계·설치는 직접 돌린다 ──────────────
 
