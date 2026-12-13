@@ -1,0 +1,12 @@
+{"ts":"2026-10-19T07:44:01.267Z","query":"qmd 크래시","grep":17,"semantic":2}
+{"ts":"2026-11-23T09:52:41.629Z","query":"전역 CLI 스큐","grep":37,"semantic":2}
+{"ts":"2026-11-23T10:00:42.769Z","query":"qmd 컬렉션 경로 드리프트","grep":41,"semantic":2}
+{"ts":"2026-11-23T10:00:47.681Z","query":"qmd 컬렉션 경로 드리프트","grep":41,"semantic":2}
+{"ts":"2026-11-23T10:00:52.597Z","query":"qmd 컬렉션 경로 드리프트","grep":41,"semantic":2}
+{"ts":"2026-11-24T08:01:41.347Z","query":"검색 단서 회수 aliases 규모","grep":41,"semantic":2}
+{"ts":"2026-12-06T08:19:43.933Z","query":"CUDA","grep":9,"semantic":2}
+{"ts":"2026-12-06T15:04:39.699Z","query":"node-llama-cpp 3.22.4 패치","grep":13,"semantic":2}
+{"ts":"2026-12-06T15:04:52.462Z","query":"재현 안됨 같은 질의 1ms","grep":42,"semantic":2}
+{"ts":"2026-12-12T13:19:57.454Z","query":"아카이브 덮어쓰기를 거부한다","grep":2,"semantic":2}
+{"ts":"2026-12-12T13:20:07.785Z","query":"abandon done 아카이브","grep":18,"semantic":2}
+{"ts":"2026-12-12T13:41:21.393Z","query":"changelog 릴리스 노트","grep":8,"semantic":2}

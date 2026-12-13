@@ -19,8 +19,48 @@ These are two different failure modes:
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `CUDA error: out of memory` at runtime | ~~Transient driver/VRAM state~~ **규명(2026-11-21)**: 임베드 컨텍스트 상주 중 `rankAll` — ggml-cuda 상류 결함, VRAM 무관 | **qmd 2.9.0(n-l-c 3.22.3) 업그레이드로 수리 실측**(아래 해소 노트) |
+| `CUDA error: out of memory` at runtime | ~~Transient driver/VRAM state~~ **규명(2026-11-21, 정정 2026-12-06)**: 임베드 컨텍스트 상주 중 `rankAll` — n-l-c 3.22.3의 win CUDA **가상메모리 풀 예약** 결함, VRAM 무관·기기 무관 | **node-llama-cpp 3.22.4에 수리**(qmd 2.9.0은 3.22.3 고정이라 아직 못 싣는다 — 아래 패치 레시피) |
 | `error STL1002: Unexpected compiler version, expected CUDA 12.4+` | MSVC + CUDA Toolkit mismatch at build time | Upgrade CUDA Toolkit (see below) |
+
+**해석 그림자 함정(2026-11-23 실측)**: qmd를 2.9.0으로 올렸는데도 같은 크래시가 재발하면,
+실행된 qmd가 어디의 건지부터 확인하라. llm-wiki는 PATH의 `qmd` 명령을 쓰지 않고
+`findQmd()`가 찾은 파일 경로로 실행하는데, 한 머신에 여러 사본(레포 node_modules ·
+글로벌)이 있으면 늙은 사본이 새 사본을 가릴 수 있었다(레포 루트에서 실행하면 **cwd
+레포의 node_modules** 사본이 먼저 발견돼 그 2.8.3이 글로벌 2.9.0을 가려 채택 처방이
+해석 단계에서 무력화 → 크래시 재발). 수리: `findQmd()`는 이제 존재하는 후보 중
+**버전이 가장 높은 사본**을 고른다(lib/find-qmd.js — 이 수리를 실은 버전의 CLI에만
+있다. 진단 결과가 레포 node_modules 쪽인데 CLI가 그 버전 미만이면 `npm update -g`
+먼저). 진단:
+`node -e "const{execSync}=require('child_process'),p=require('path');const r=execSync('npm root -g').toString().trim();console.log(require(p.join(r,'@kybird/llm-wiki','lib','find-qmd')).findQmd())"`
+— 출력된 경로 밑의 package.json 버전을 봐라. 의도적 핀은 `QMD_CLI_PATH`.
+
+**node-llama-cpp 고정 함정과 기계 로컬 패치(2026-12-06 실측)**: qmd 2.9.0은 n-l-c를
+`"3.22.3"`으로 **정확 고정**(범위 아님)한다. 그 빌드의 win CUDA 가상메모리 풀 예약 결함이
+리랭크/임베드를 여유 VRAM에서도 죽이고(`ggml-cuda.cu:111: CUDA error`), 수리는
+**n-l-c 3.22.4**(2026-11-25)에 있지만 qmd 릴리스(80~93일 간격)를 기다려야 배포로 온다.
+기다리지 않으려면 qmd 사본 **각각의 디렉터리 안에서** 3.22.4를 심는다:
+
+```bash
+# ① 레포 사본(llm-wiki 레포 안에서 실행하는 경우)
+cd <레포>/node_modules/@tobilu/qmd && npm i node-llama-cpp@3.22.4 --no-save
+# ② 글로벌 qmd(다른 디렉터리에서 llm-wiki를 쓰는 경우)
+cd "$(npm root -g)/@tobilu/qmd" && npm i node-llama-cpp@3.22.4 --no-save
+```
+
+- **주의**: 레포 **루트**에서 top-level로 `--no-save` 심으면 npm이 qmd의 고정 사양을
+  지키려 qmd 밑에 3.22.3 중첩을 새로 심고 해석도 그쪽이 된다(우회됨) — 반드시 qmd
+  디렉터리 안에서 설치할 것.
+- **되돌려짐**: 레포 `npm install`/`npm ci`, qmd 재설치(`npm i -g @tobilu/qmd`,
+  auto-update 동반갱신 포함) 시 3.22.3으로 돌아간다. 크래시 재발 시 버전 확인:
+  `node -p "require('<qmd경로>/node_modules/node-llama-cpp/package.json').version"`
+- qmd 차기 릴리스가 n-l-c ≥3.22.4를 실으면 이 패치는 불필요해진다 — qmd를 올린 뒤
+  위 버전 확인으로 자연 소멸 여부를 판정하라.
+- 수리 확인 증표: 3.22.4 첫 리랭크 때 stderr에
+  `[node-llama-cpp] CUDA pool[0]: reserved 16.00 GiB of virtual memory instead of 32.00 GiB`.
+- 임시 우회(패치 전 한 실행): `QMD_LLAMA_GPU=vulkan`. llm-wiki의 search 경로는 자동
+  vulkan 강하(lib/wiki-search.js, efe4c14)가 회수한다.
+- **재현 주의**: 같은 질의의 반복은 리랭크 캐시로 가짜 무크래시를 낸다(`Reranking N
+  chunks... (1ms)`) — 재현·검증은 질의마다 고유하게.
 
 ## Variable name reminder
 
@@ -113,7 +153,7 @@ Removing `.targets` does **not** delete the CUDA 11.8 toolkit itself — other p
    `grep -aoE 'cublas64_[0-9]+\.dll' <qmd>/node_modules/@node-llama-cpp/win-x64-cuda/bins/win-x64-cuda/ggml-cuda.dll`
    → 그 버전의 **런타임 DLL**을 가진 툴킷 하나를 PATH 선두에. 런타임 DLL을 가진 CUDA가 2개 이상이면 그것부터 정리한다 — nvcc 등 툴킷 잔재만 있는 공존은 prebuilt 경로에 무하다(2026-10-13 실측).
 2. `STL1002` / `expected CUDA 12.4+` → MSVC(cl 19.44+)↔툴킷 불일치. **빌드타임** 문제라 드라이버와 무관.
-3. 런타임 `CUDA error: out of memory`(여유 VRAM에서도) → **일시적 드라이버/VRAM 상태 모드**. 그 실행만 `QMD_LLAMA_GPU=false`. llm-wiki의 search 경로는 자동 vulkan 강하(lib/wiki-search.js, efe4c14)가 회수한다 — CPU 리랭크는 ~650s/21청크라 120s 타임아웃을 넘으니 `false` 처방은 직접 qmd CLI에만.
+3. 런타임 `CUDA error: out of memory`(여유 VRAM에서도) → **n-l-c 3.22.3의 win CUDA 가상메모리 풀 결함**(2026-12-06 확정) — 수리는 n-l-c 3.22.4, qmd가 3.22.3 고정이라 **위의 기계 로컬 패치**로 적용. 재발하면 먼저 실제 로드되는 n-l-c 버전부터 확인(패치가 `npm install`·qmd 재설치로 되돌아갔는지). 그림자(실행되는 qmd 사본) 확인은 그 다음. 그 실행만 급히 피하려면 `QMD_LLAMA_GPU=vulkan`(`false`는 CPU 리랭크 ~650s/21청크라 120s 타임아웃 초과 — 직접 qmd CLI에만). llm-wiki의 search 경로는 자동 vulkan 강하(lib/wiki-search.js, efe4c14)가 회수한다.
 4. `nvidia-smi`의 "CUDA Version"은 드라이버가 지원하는 **최대 런타임** — 설치한 툴킷/런타임이 이것을 초과하면 안 된다.
 
 ## Anti-patterns (do not do)

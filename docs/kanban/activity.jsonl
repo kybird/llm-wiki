@@ -178,6 +178,22 @@
 {"ts":"2026-10-15T05:21:11.683Z","action":"created","title":"무소속","detail":"무소속 마일스톤 자동 생성(conclusion: never, 2026-10-15 규약)"}
 {"ts":"2026-10-15T05:22:23.545Z","action":"done","title":"무소속 마이그레이션과 규약 전파"}
 {"ts":"2026-10-15T05:22:23.554Z","action":"milestone-done","title":"무소속 마일스톤과 사후 편입","detail":"멤버 4장 전원 종결 — 작업 완결·판정 별도(verdict)"}
+{"ts":"2026-10-15T14:37:24.936Z","action":"created","title":"에피소드 메모리 회수 가다듬기"}
+{"ts":"2026-10-15T14:37:25.129Z","action":"created","title":"search 질의 로깅"}
+{"ts":"2026-10-15T14:37:41.887Z","action":"created","title":"wiki-log 스킬 재작성"}
+{"ts":"2026-10-15T14:37:42.069Z","action":"created","title":"raw 골격 lint 검사"}
+{"ts":"2026-10-15T14:37:42.252Z","action":"created","title":"compile 환류와 pick 검색 훅"}
+{"ts":"2026-10-15T14:37:42.445Z","action":"created","title":"raw 마이그레이션과 문서 정정"}
+{"ts":"2026-10-15T14:37:42.626Z","action":"claimed","title":"search 질의 로깅","actor":"session-1015"}
+{"ts":"2026-10-15T14:39:57.765Z","action":"done","title":"search 질의 로깅"}
+{"ts":"2026-10-15T14:39:58.124Z","action":"claimed","title":"wiki-log 스킬 재작성","actor":"session-1015"}
+{"ts":"2026-10-15T14:40:28.057Z","action":"done","title":"wiki-log 스킬 재작성"}
+{"ts":"2026-10-15T14:42:54.388Z","action":"claimed","title":"raw 골격 lint 검사","actor":"session-1015"}
+{"ts":"2026-10-15T14:44:32.336Z","action":"done","title":"raw 골격 lint 검사"}
+{"ts":"2026-10-15T14:44:32.653Z","action":"claimed","title":"compile 환류와 pick 검색 훅","actor":"session-1015"}
+{"ts":"2026-10-15T14:46:00.942Z","action":"done","title":"compile 환류와 pick 검색 훅"}
+{"ts":"2026-10-15T14:46:01.271Z","action":"claimed","title":"raw 마이그레이션과 문서 정정","actor":"session-1015"}
+{"ts":"2026-10-15T14:49:08.323Z","action":"handoff","title":"raw 마이그레이션과 문서 정정","detail":"잔여: 레거시 raw 12개 파일(08-29·08-30·09-02·09-09·09-10·09-12·09-16·09-18·09-22·09-24·10-02·10-03)을 신규 골격으로 전환. 템플릿=docs/raw/2026-10-15.md·2026-10-13.md(이미 전환됨), 매핑 규칙=docs/superpowers/specs/2026-10-15-episode-memory-retrieval-design.md §6. 전환 완료 후 lib/wiki-lint.js의 RAW_SKELETON_CUTOFF 제거(전 파일 엄격 검사)가 AC 마지막 조각. README 링크 정정은 완료."}
 {"ts":"2026-11-07T06:46:17.479Z","action":"created","title":"QMD 컬렉션 경로 드리프트 자가치유"}
 {"ts":"2026-11-08T04:09:09.289Z","action":"claimed","title":"웹 뷰 — 드래그 이동","actor":"unnamed-agent"}
 {"ts":"2026-11-08T04:32:48.484Z","action":"claimed","title":"QMD 컬렉션 경로 드리프트 자가치유","actor":"unnamed-agent"}
@@ -211,6 +227,20 @@
 {"ts":"2026-11-23T02:49:25.609Z","action":"created","title":"monitor 마일스톤 탭 구조화 — 활성 칸반·리스트·활동"}
 {"ts":"2026-11-23T02:49:50.359Z","action":"claimed","title":"monitor 마일스톤 탭 구조화 — 활성 칸반·리스트·활동","actor":"unnamed-agent"}
 {"ts":"2026-11-23T03:13:14.096Z","action":"done","title":"monitor 마일스톤 탭 구조화 — 활성 칸반·리스트·활동"}
+{"ts":"2026-11-23T09:14:02.182Z","action":"created","title":"qmd 해석 그림자 결함 — 최신 사본 우선"}
+{"ts":"2026-11-23T09:14:07.426Z","action":"claimed","title":"qmd 해석 그림자 결함 — 최신 사본 우선","actor":"unnamed-agent"}
+{"ts":"2026-11-23T09:22:26.263Z","action":"done","title":"qmd 해석 그림자 결함 — 최신 사본 우선"}
+{"ts":"2026-11-23T10:02:50.930Z","action":"created","title":"llm-wiki 자기 스큐 힌트 — npm 최신이 앞서면 한 줄 안내"}
+{"ts":"2026-11-23T10:02:51.028Z","action":"claimed","title":"llm-wiki 자기 스큐 힌트 — npm 최신이 앞서면 한 줄 안내","actor":"unnamed-agent"}
+{"ts":"2026-11-23T10:22:09.083Z","action":"created","title":"findQmd 탐색 결함 — 자기 트리 resolve는 죽었고 cwd 루트만 본다"}
+{"ts":"2026-11-23T10:27:45.934Z","action":"done","title":"llm-wiki 자기 스큐 힌트 — npm 최신이 앞서면 한 줄 안내"}
+{"ts":"2026-11-23T11:19:20.205Z","action":"verdict","title":"llm-wiki 자기 스큐 힌트 — npm 최신이 앞서면 한 줄 안내","detail":"superseded — 사용자 판정(2026-11-23): 자동 갱신은 설치까지가 기본기능 — '안내만 하고 설치는 안 한다'는 에이전트의 설계 선택이었고 안내만으로는 부족하다. qmd 동반 갱신(B안)이 이미 자동 설치하므로 llm-wiki 자신도 같은 방식으로 끌어올린다. 'llm-wiki 자기 갱신' 카드가 계승"}
+{"ts":"2026-11-23T11:19:20.314Z","action":"created","title":"llm-wiki 자기 갱신 — 레지스트리가 앞서면 글로벌 설치본까지 끌어올린다"}
+{"ts":"2026-11-23T11:19:20.420Z","action":"claimed","title":"llm-wiki 자기 갱신 — 레지스트리가 앞서면 글로벌 설치본까지 끌어올린다","actor":"unnamed-agent"}
+{"ts":"2026-11-23T11:31:11.942Z","action":"done","title":"llm-wiki 자기 갱신 — 레지스트리가 앞서면 글로벌 설치본까지 끌어올린다"}
+{"ts":"2026-11-23T11:44:26.277Z","action":"created","title":"질의 로그 테스트 누수 — npm test가 진짜 search-queries.jsonl에 고정 질의를 쓴다"}
+{"ts":"2026-11-23T11:44:26.381Z","action":"claimed","title":"질의 로그 테스트 누수 — npm test가 진짜 search-queries.jsonl에 고정 질의를 쓴다","actor":"unnamed-agent"}
+{"ts":"2026-11-23T11:49:20.561Z","action":"done","title":"질의 로그 테스트 누수 — npm test가 진짜 search-queries.jsonl에 고정 질의를 쓴다"}
 {"ts":"2026-11-27T23:56:50.571Z","action":"created","title":"워치독 무장 폐지 — 밤은 보드가 정한다"}
 {"ts":"2026-11-27T23:57:13.314Z","action":"created","title":"pick 재집기가 WIP 상한에 막히는 결함 수정"}
 {"ts":"2026-11-27T23:57:14.201Z","action":"created","title":"llm-wiki watchdog 판정 명령과 자동 heartbeat"}
@@ -226,3 +256,5 @@
 {"ts":"2026-11-28T00:44:35.739Z","action":"claimed","title":"워치독 무장 폐지 지식 기록","actor":"glm"}
 {"ts":"2026-11-28T00:51:24.330Z","action":"done","title":"워치독 무장 폐지 지식 기록"}
 {"ts":"2026-11-28T00:51:24.344Z","action":"milestone-done","title":"워치독 무장 폐지 — 밤은 보드가 정한다","detail":"멤버 4장 전원 종결 — 작업 완결·판정 별도(verdict)"}
+{"ts":"2026-12-12T13:23:06.776Z","action":"created","title":"카드 종결 status·폴더 이중 진실원천 불일치 수리"}
+{"ts":"2026-12-12T13:29:43.260Z","action":"done","title":"카드 종결 status·폴더 이중 진실원천 불일치 수리"}
