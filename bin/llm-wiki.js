@@ -13,8 +13,15 @@ const kanbanWatchdog = require('../lib/kanban-watchdog');
 const skills = require('../lib/skills');
 const { findDocRoot } = require('../lib/find-doc-root');
 const { maybeMigrateDocDir } = require('../lib/migrate-doc-dir');
-const { maybeAutoUpdate } = require('../lib/auto-update');
+const { maybeAutoUpdate, flushQmdRerankerPatch } = require('../lib/auto-update');
 const { version } = require('../package.json');
+
+// 미뤄둔 qmd 리랭커 패치를 건다 — qmd를 쓰는 명령의 작업이 끝난 뒤(maybeAutoUpdate 참조).
+// 격리·옵트아웃·대상 없음이면 조용하다. 시작 줄 하나만 말한다.
+function reportFlushedQmdPatch() {
+  const line = flushQmdRerankerPatch();
+  if (line) console.log(line);
+}
 
 function printUsage() {
   console.log(`llm-wiki — LLM-friendly knowledge graph + kanban for AI coding agents
@@ -161,7 +168,9 @@ if (['search', 'compile', 'lint', 'skills', 'board', 'card', 'pick', 'unpick', '
   // doc/ → docs/ 레이아웃 전환(0.6.0) — auto-update와 같은 트리거·같은 제외 사유.
   // 성공 요약 몇 줄은 배너 선례(search에서의 auto-update 안내)로 허용된다.
   maybeMigrateDocDir(process.cwd());
-  maybeAutoUpdate();
+  // qmd를 쓰는 명령(search·compile index)은 qmd 리랭커 패치 설치를 미룬다 — 디스패치 뒤에
+  // 자기 qmd가 설치와 경주하지 않게. search는 수집이 끝난 뒤 자체적으로 건다.
+  maybeAutoUpdate({ deferQmdPatch: subcommand === 'search' || subcommand === 'compile' });
 }
 
 switch (subcommand) {
@@ -170,6 +179,9 @@ switch (subcommand) {
     break;
   case 'compile':
     compile(args[0], { json: jsonRequested }); // 'list' | 'index'
+    // index는 컬렉션마다 qmd를 띄운다 — 미뤄둔 패치 설치는 그게 전부 끝난 뒤에야 시작된다.
+    // --json에서는 줄을 뺀다: 결과는 다음 명령의 패스가 다시 보고한다.
+    if (!jsonRequested) reportFlushedQmdPatch();
     break;
   case 'lint':
     lint({ json: jsonRequested });
