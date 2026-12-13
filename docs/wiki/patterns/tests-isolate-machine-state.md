@@ -2,7 +2,7 @@
 status: active
 version_context: "llm-wiki 테스트 스위트 (node --test, spawn 기반)"
 tags: [testing, pattern]
-aliases: [LLM_WIKI_STATE_DIR 밀폐, 등록부 오염, 테스트 state 격리, recordProject 오염]
+aliases: [LLM_WIKI_STATE_DIR 밀폐, 등록부 오염, 테스트 state 격리, recordProject 오염, 전제 되돌려 검증, 산출물 리허설, preload 끝단 테스트]
 created: 2026-10-03
 confidence: 5
 ---
@@ -87,8 +87,30 @@ const autoUpdate = require(path.join(PKG_ROOT, 'lib', 'auto-update'));
   명령을 환경변수로 받는 스크립트는 무해한 명령으로 진짜 실행해 결과 파일 계약까지 본다
   ([[ui-changes-need-browser-verification]]의 다섯째 함정).
 
+## 추가 규칙 — 수리 검증은 전제를 되돌려서, 끝단 경로는 preload로 (2026-12-13)
+
+- **수리된 기계에서는 수리가 켜지는 경로를 볼 수 없다.** 패치된 qmd 사본에서는 패치 트리거가
+  영원히 "대상 없음"이다. 전제를 되돌린다(전역 qmd 사본에서 `npm i node-llama-cpp@3.22.3
+  --no-save` — npm 캐시가 있으면 10초) — 단위·배선 테스트 250/250과 범프까지 마친 뒤에도
+  이 리허설이 첫 검색의 치명적 결함을 찾아냈다([[detached-work-waits-for-owner]]).
+- **리허설은 소비자가 쓰는 산출물로**: `npm pack` → 임시 prefix에 `npm install -g` → 그
+  shim(`llm-wiki.cmd`)을 **진짜 홈·진짜 qmd·진짜 떨어진 설치**로. 진짜 상태를 쓰는 순간
+  `LLM_WIKI_STATE_DIR` 밀폐는 쓸 수 없다(그 게이트가 패치·자기 갱신 자체를 끈다) — 대신
+  ① 시도 스탬프를 미리 적어 두었다가 되돌리고 ② 리허설이 남긴 질의 로그 줄은 복원한다.
+- **명령의 첫 사용자 경로를 고를 것**: AGENTS.md의 세션 의식은 `search`가 첫 명령이다 —
+  "패스 뒤에 qmd를 돌리는" 경로가 바로 그것이었다.
+- **bin 자체를 띄우는 배선 테스트**: `node -r <preload> bin/llm-wiki.js …` — require보다 먼저
+  `child_process.spawn`(설치)과 `spawnSync('nvidia-smi')`(GPU 게이트 — 실행 환경에 기대지
+  않게)만 가로채고, 자식 stub qmd와 spawn이 같은 추적 파일에 순서를 남긴다. 순서를
+  `deepEqual`로 묶으면(끝단 테스트에서 `QMD vulkan ×2 → SPAWN`) 원칙이 어긋날 때 정확히
+  그 순서가 뒤집힌다(변이 확인: `SPAWN → QMD cuda → QMD vulkan`). 네트워크 호출은 스탬프
+  (qmd·자기 갱신)를 미리 적어 막는다.
+- 교훈 일반화: "통과한 테스트"가 지키는 것은 **테스트가 세운 전제**까지다 — 전제를 그대로
+  둔 채 통과 수를 늘리는 것과 전제를 무너뜨려 보는 것은 다른 검증이다.
+
 ## Grounding (References)
 
 - [[2026-10-03]] — 등록부 오염 재발(위 본문)
 - [[2026-11-28]] Case 8·9 — 분 경계 흔들림, cwd 격리(`hash:ac118d8`·`hash:88291ee`)
 - [[2026-12-13]] Case 4·5 — spawn 가로채기·임시 홈·조립본 구문 검사 (`hash:951e348`)
+- [[2026-12-13]] Case 6 — 전제 되돌려 산출물로 리허설(첫 검색 결함 발견), preload 끝단 테스트 (`hash:bf014fa`)

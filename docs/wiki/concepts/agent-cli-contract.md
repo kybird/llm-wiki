@@ -4,7 +4,7 @@ description: 이 CLI의 1차 사용자는 종료 코드와 출력으로만 판�
 status: active
 created: 2026-09-10
 tags: [concept]
-aliases: [CLI 계약, silent no-op, 무조건 성공 보고, 모르는 플래그 거부, unknown flag rejection, validateFlags]
+aliases: [CLI 계약, silent no-op, 무조건 성공 보고, 모르는 플래그 거부, unknown flag rejection, validateFlags, 조용한 스로틀, 아는 죽음만 알아보는 복구 경로]
 ---
 
 # agent-cli-contract
@@ -105,12 +105,22 @@ aliases: [CLI 계약, silent no-op, 무조건 성공 보고, 모르는 플래그
   이 제목 "따옴표"인 카드를 만들고 종료 0 — 셸에서 따옴표를 빼먹은 호출이 첫 단어만 제목으로
   삼고 나머지는 사라진다. 2026-11-08 스윍이 "나머지는 무해 삼킴"으로 분류한 표의 오류(부작용
   오실행). 수리는 보드 카드 'CLI 위치인자·플래그 균일 계약'의 몫.
+- **안전장치의 조용한 반환은 서로 다른 사실을 같은 모양으로 만들지 않는다**(2026-12-13,
+  `hash:bf014fa`): qmd 리랭커 패치의 재시도 스로틀은 주기 안의 호출에 `null`을 돌려줬는데,
+  그것은 "손댈 대상 없음"과 같은 값이었다. CUDA 크래시를 봤던 `search`는 패치 시작 1초 뒤의
+  재발에서 아무 말도 하지 않았다 — 단위 테스트는 그 침묵을 "올바른 조용함"으로까지 단언했다.
+  호출자가 **말해야 하는 사실**("방금 시도했다 — 설치 진행 중")은 반환값에 남아 있어야 한다
+  (`{throttled, agoMs}`). 같은 원리의 확장: **복구 경로는 아는 죽음만 알아본다** — 패키지
+  교체 중의 죽음은 `CUDA error` 시그니처가 아니어서 그 시그니처로 분기하던 안전망(vulkan
+  강하·패치 트리거)이 함께 꺼졌다. 시그니처 분기를 설계할 때 "이 안전망이 켜지지 않는
+  죽음"을 나열할 것([[detached-work-waits-for-owner]]).
 
 ### Grounding
 - Evidence: 이 문서의 각 항목에 hash·날짜 명시(위 본문)
 - [[2026-10-15]] Case 3 — pick 위치인자 무시 오집 실측(가드 이전 행동)
 - [[2026-11-28]] Case 2·6 — 판정을 산문에 두면 모델마다 다르게 읽힌다; 첫 줄 계약(`hash:ac118d8`)
 - [[2026-12-13]] Case 1·5 — 미푸시 커밋과 설치본, card new 오실행 실측, 떨어진 스크립트 눈 판독 오탐 (`hash:951e348`)
+- [[2026-12-13]] Case 6 — 스로틀의 조용한 null이 크래시 재발을 침묵시켰다, 시그니처로 분기하는 안전망이 패키지 교체 중의 죽음을 못 봤다 (`hash:bf014fa`)
 
 ### Related Knowledge
 - Patterns: [[always-merge-exact-matching]] · [[write-validation-matches-read-semantics]] · [[flush-before-exit]]
