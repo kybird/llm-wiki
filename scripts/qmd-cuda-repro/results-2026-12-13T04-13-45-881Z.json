@@ -1,0 +1,169 @@
+{
+  "meta": {
+    "startedAt": "2026-12-13T04:13:45.881Z",
+    "n": 12,
+    "driver": "610.47",
+    "node": "v24.14.1",
+    "scenarios": {
+      "S4": "임베드→리랭크(공존)"
+    },
+    "qmd": "2.9.0",
+    "node-llama-cpp": "3.22.4"
+  },
+  "summary": {
+    "S4": {
+      "label": "임베드→리랭크(공존)",
+      "crashes": 0,
+      "runs": 12,
+      "nonzeroExit": 0,
+      "ggmlLines": [],
+      "lastEventOfCrash": null
+    }
+  },
+  "results": [
+    {
+      "scenario": "S4",
+      "run": 1,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5064,
+      "vramFreeAfterMB": 5121,
+      "ms": 5714,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:13:51.327Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 2,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5057,
+      "vramFreeAfterMB": 4989,
+      "ms": 5567,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:13:56.943Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 3,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 4989,
+      "vramFreeAfterMB": 5052,
+      "ms": 5144,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:02.103Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 4,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5052,
+      "vramFreeAfterMB": 5060,
+      "ms": 5477,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:07.536Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 5,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5060,
+      "vramFreeAfterMB": 5053,
+      "ms": 5689,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:13.236Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 6,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5053,
+      "vramFreeAfterMB": 5120,
+      "ms": 5314,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:18.566Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 7,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5120,
+      "vramFreeAfterMB": 5077,
+      "ms": 5317,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:23.873Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 8,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5077,
+      "vramFreeAfterMB": 5111,
+      "ms": 5505,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:29.358Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 9,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5111,
+      "vramFreeAfterMB": 5109,
+      "ms": 5187,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:34.572Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 10,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5109,
+      "vramFreeAfterMB": 5110,
+      "ms": 5121,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:39.691Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 11,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5110,
+      "vramFreeAfterMB": 5079,
+      "ms": 5419,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:45.106Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    },
+    {
+      "scenario": "S4",
+      "run": 12,
+      "exitCode": 0,
+      "signal": null,
+      "crash": false,
+      "ggmlLines": [],
+      "vramFreeBeforeMB": 5079,
+      "vramFreeAfterMB": 5097,
+      "ms": 5178,
+      "lastEvent": "{\"ts\":\"2026-12-13T04:14:50.280Z\",\"event\":\"case.ok\",\"node\":\"v24.14.1\",\"versions\":{\"qmd\":\"2.9.0\",\"node-llama-cpp\":\"3.22.4\"},\"scenario\":\"S4\"}"
+    }
+  ]
+}

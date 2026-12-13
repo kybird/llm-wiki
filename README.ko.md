@@ -111,7 +111,9 @@ npm update -g @kybird/llm-wiki    # 수동: 하루 1회 확인을 기다리지 �
 
 버전 스탬프는 레포 안이 아니라 레포별 `~/.llm-wiki/auto-update/`에 산다(`LLM_WIKI_STATE_DIR`으로 오버라이드). 옵트아웃은 `llm-wiki.config.json`에 `"autoUpdate": false`, 또는 한 번만 끄려면 `LLM_WIKI_NO_AUTO_UPDATE=1`.
 
-**qmd 동반 갱신.** 머신에 `@tobilu/qmd`(선택 시맨틱 검색 백엔드)가 설치되어 있으면 같은 자동 반영 패스가 최신으로 끌어올린다(`npm i -g @tobilu/qmd@latest` — 예: qmd 2.9.0에서 수리된 win32 CUDA 리랭커 공존 크래시). 기계 단위 스탬프로 명령을 처음 친 레포 하나만 npm 비용을 낸다. 미설치면 설치하지 않는다(선택 의존성 유지). 갱신 실패는 경고 한 줄 후 다음 기회에 재시도하며, `LLM_WIKI_STATE_DIR` 격리는 이 전역 부작용도 격리한다.
+**qmd 동반 갱신.** 머신에 `@tobilu/qmd`(선택 시맨틱 검색 백엔드)가 설치되어 있으면 같은 자동 반영 패스가 최신으로 끌어올린다(`npm i -g @tobilu/qmd@latest`). 기계 단위 스탬프로 명령을 처음 친 레포 하나만 npm 비용을 낸다. 미설치면 설치하지 않는다(선택 의존성 유지). 갱신 실패는 경고 한 줄 후 다음 기회에 재시도하며, `LLM_WIKI_STATE_DIR` 격리는 이 전역 부작용도 격리한다.
+
+**리랭커 수리 빌드(Windows + NVIDIA).** qmd 2.9.0은 `node-llama-cpp`를 3.22.3에 정확 고정하는데, 그 프리빌트의 win32 CUDA 바이너리는 여유 VRAM과 무관하게 리랭커를 `CUDA error: out of memory`로 죽인다 — 수리는 3.22.4다. qmd가 싣기 전까지 llm-wiki가 직접 적용한다 — 기계마다 qmd에 손대는 경로가 이 패스 하나라 수리가 여기서 전달된다. llm-wiki가 실제로 실행하는 qmd 사본에 **qmd 디렉터리 안에서** `npm i node-llama-cpp@3.22.4 --no-save`를 돈다: llm-wiki 버전이 바뀐 뒤 패스에서 한 번, 그리고 `search`가 CUDA 크래시를 볼 때마다 다시(패치는 저장되지 않으므로 레포 `npm install`·qmd 재설치로 되돌려진다). 설치는 떨어진 프로세스로 바이너리를 많이 내려받으며, 시작 한 줄을 찍고 다음 명령이 결과를 보고한다. 그 사이에도 `search`는 맞은 수집을 Vulkan으로 재시도해 결과를 낸다. 알려진 결함 빌드만 바꾸고, 다른 버전과 llm-wiki가 실행하지 않는 qmd 사본은 건드리지 않는다. qmd가 node-llama-cpp ≥ 3.22.4를 실은 릴리스를 내면 동반 갱신이 그것을 끌어오고 패치는 저절로 사라진다. 옵트아웃은 위와 같다. 손으로 적용하려면: `cd "$(npm root -g)/@tobilu/qmd" && npm i node-llama-cpp@3.22.4 --no-save`.
 
 **자기 갱신.** 기계당 하루 1회, `llm-wiki` 명령이 자기 버전을 npm 레지스트리와 비교한다. 레지스트리가 앞서면 떨어진 백그라운드 프로세스로 `npm i -g @kybird/llm-wiki@<버전>`을 시작하고 한 줄을 출력한 뒤(`· llm-wiki v0.13.0 → v0.14.0 자동 갱신 시작 …`) 바로 돌아온다. 다음 명령이 결과를 보고한다(`자동 갱신 완료`, 또는 수동 명령을 담은 `자동 갱신 실패 …`). 그 다음 명령부터 새 버전으로 돌고, 위 패스가 레포 사본을 재동기화한다. **실제 글로벌 설치**(`npm root -g` 아래의 디렉터리)만 바꾼다: `npm link`·소스 체크아웃(`node bin/llm-wiki.js`)·npx 캐시·레포별 설치는 건드리지 않고 말하지도 않는다. 확인이 실패하거나 오프라인이면 조용히 넘어가고 다음 날 다시 본다. 옵트아웃은 위와 같다(`"autoUpdate": false`, `LLM_WIKI_NO_AUTO_UPDATE=1`; 테스트의 `LLM_WIKI_STATE_DIR` 격리 중에는 꺼진다). npm이 패키지를 바꾸는 몇 초 사이에 시작된 명령은 한 번 실패할 수 있다 — 다시 실행하면 된다. 레지스트리 비교로 못 보는 것: 레지스트리보다 *앞선* 체크아웃(미출시 커밋이 있는 이 레포) — 전역 CLI와 레지스트리 버전이 같아 조용하다. 이 레포에서는 `npm link` 또는 `node bin/llm-wiki.js`([개발(이 레포)](#개발이-레포)).
 
@@ -179,14 +181,13 @@ llm-wiki search "foo"   →  패턴을 읽고 같은 실수의 반복을 피한�
 
 grep은 항상 실행된다 — 시맨틱 검색은 대체가 아니라 보조다. 첫 사용 시 ~300 MB 임베딩 모델을 `~/.cache/qmd/models/`에 내려받는다. CUDA/빌드 이슈는 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) 참조.
 
-**Windows + NVIDIA**: `search`/`compile`가 여유 VRAM이 남아도 간헐적으로 `CUDA error: out of memory`로 죽으면 node-llama-cpp 3.22.3 바이너리 결함이다 — qmd 2.9.0이 그 버전을 정확 고정 중이다. 수리는 node-llama-cpp 3.22.4에 있고, qmd가 싣기 전까지는 한 줄 기계 로컬 패치로 적용한다(**qmd 사본 디렉터리 안에서** 실행):
+**Windows + NVIDIA**: `search`/`compile`가 여유 VRAM이 남아도 간헐적으로 `CUDA error: out of memory`로 죽으면 node-llama-cpp 3.22.3 바이너리 결함이다 — qmd 2.9.0이 그 버전을 정확 고정 중이다. 수리는 node-llama-cpp 3.22.4에 있고, llm-wiki가 실행하는 qmd 사본에 직접 적용한다([업데이트](#업데이트)의 **리랭커 수리 빌드**). 적용되는 동안에도 `search`는 맞은 수집을 Vulkan으로 재시도해 결과를 낸다. 시작 줄이 끝내 완료 줄로 이어지지 않으면 그 qmd 사본 **디렉터리 안에서** 손으로 적용한다:
 
 ```bash
-cd <레포>/node_modules/@tobilu/qmd && npm i node-llama-cpp@3.22.4 --no-save
-cd "$(npm root -g)/@tobilu/qmd" && npm i node-llama-cpp@3.22.4 --no-save   # 글로벌 사본을 쓰는 경우
+cd "$(npm root -g)/@tobilu/qmd" && npm i node-llama-cpp@3.22.4 --no-save   # 보통 llm-wiki가 실행하는 사본
 ```
 
-세부 절차·되돌림 조건·버전 확인 명령은 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)의 "node-llama-cpp 고정 함정과 기계 로컬 패치" 섹션.
+세부 절차·되돌림 조건·버전 확인 명령은 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)의 "node-llama-cpp 고정 함정과 수리 빌드 패치" 섹션.
 
 ## 개발(이 레포)
 

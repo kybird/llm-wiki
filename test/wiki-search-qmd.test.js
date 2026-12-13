@@ -141,6 +141,10 @@ test('CUDA 크래시 — 같은 수집을 vulkan 강하로 재시도해 회수�
   // stub은 QMD_LLAMA_GPU=vulkan일 때만 결과를 낸다 — 실렸다는 것 자체가 강하 증거.
   assert.ok(r.semantic.collections[0].output.includes('STUB-VULKAN-OK'),
     `vulkan 강하 결과가 아니었다: ${r.semantic.collections[0].output}`);
+  // 크래시는 수리 빌드 패치를 건다(auto-update ensureQmdRerankerPatch) — 단, 결함 빌드를
+  // 해석하는 qmd 사본에만. 이 stub은 @tobilu/qmd 패키지가 아니라 패치 대상이 아니어야 한다
+  // (이 파일은 홈을 격리하지 않는다 — 대상 오판이면 진짜 스탬프·진짜 설치가 일어난다).
+  assert.equal(r.semantic.repair, undefined, `stub qmd에 패치를 걸었다: ${r.semantic.repair}`);
 });
 
 test.after(() => {
