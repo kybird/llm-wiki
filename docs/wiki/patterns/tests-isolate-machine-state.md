@@ -65,7 +65,30 @@ test.after(() => { try { fs.rmSync(STATE, { recursive: true, force: true }); } c
   들어가 활동 로그 줄이 깨진 JSON이 되자 파서가 그 줄을 버려 "활동 없음"으로 판정됐다. 실패
   출력에 **입력 파일의 실제 내용**을 찍고 나서 원인을 추측할 것.
 
+## 추가 규칙 — 설치를 부르는 결합부는 자식 프로세스에서 spawn을 막고 홈도 임시로 (2026-12-13)
+
+`LLM_WIKI_STATE_DIR` 게이트가 뚫리면(게이트 하나 빠뜨린 실수만으로) 테스트가 **진짜 `npm i`**를
+쏜다 — qmd 동반 갱신·자기 갱신·리랭커 패치처럼 글로벌 설치를 시작하는 결합부는 격리 한 겹으론
+부족하다. 결합부의 배선을 검증하려면 격리를 **끈 상태**에서 돌아야 하므로 둘을 함께 한다.
+
+```js
+// 자식 프로세스(runner) — require보다 먼저 가로챈다: 모듈이 로드 시점에 spawn을 구조 분해한다.
+const cp = require('child_process');
+global.__spawns = [];
+cp.spawn = (cmd, args, opts) => { global.__spawns.push({ cmd, opts }); return { on() {}, unref() {} }; };
+const autoUpdate = require(path.join(PKG_ROOT, 'lib', 'auto-update'));
+```
+- 부모는 `USERPROFILE`·`HOME`도 임시 폴더로 바꿔 자식을 띄운다 — `os.homedir()`가 그것을
+  읽으므로 스탬프·결과 파일이 진짜 홈에 남을 일이 원천 차단된다. 자식이 돌려준 홈 경로가
+  임시인지 단언한다(옵트아웃·격리 케이스는 spawn 없음 + 스탬프 없음까지).
+- qmdDir 없는 호출은 이 기계의 진짜 qmd를 보게 돼 실행 환경에 좌우된다 — 테스트엔 항상
+  가짜 사본을 넘긴다.
+- 떨어진 인라인 스크립트는 **조립본을** 검사한다: join 뒤 문자열을 `vm.Script`로 구문 검사하고,
+  명령을 환경변수로 받는 스크립트는 무해한 명령으로 진짜 실행해 결과 파일 계약까지 본다
+  ([[ui-changes-need-browser-verification]]의 다섯째 함정).
+
 ## Grounding (References)
 
 - [[2026-10-03]] — 등록부 오염 재발(위 본문)
 - [[2026-11-28]] Case 8·9 — 분 경계 흔들림, cwd 격리(`hash:ac118d8`·`hash:88291ee`)
+- [[2026-12-13]] Case 4·5 — spawn 가로채기·임시 홈·조립본 구문 검사 (`hash:951e348`)

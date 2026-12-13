@@ -31,7 +31,13 @@ sections Map에는 없다 — "헤더=섹션"이라는 자연스러운 모델이
 - 본문 전체를 내보내는 코드(모니터 /api/card)는 goal·ac를 **파일 순서(Goal → AC →
   나머지)로 재합성**해야 한다. AC 표시형: `- [x] #N 텍스트`(체크 상태 보존).
 - 종결 여부는 폴더가 말한다(cards/·done/·superseded/·abandoned/) — frontmatter
-  status와 일치하도록 moveCardTo가 함께 고친다.
+  status와 일치하도록 moveCardTo가 함께 고친다. **읽는 시점에도 폴더가 진실이다**(2026-12-12):
+  `listCardsInDir`가 종결 폴더의 `meta.status`를 폴더 값으로 정규화하고 원본은 `rawStatus`에
+  보존한다(lint의 cardStatusMismatches가 지목). 구버전 CLI가 파일만 옮긴 불일치 카드(done/인데
+  `status: todo`)가 소비자(board 집계·마일스톤 종결·verdict·requireActiveCard)마다 다르게
+  읽혀 `abandon`이 done 아카이브를 파손하고 `done`은 거부 루프에 빠졌다 — 상태 소비자가
+  frontmatter를 1차로 읽는 한 같은 결함이 명령마다 따로 난다. `reopen`의 제자리 unlink
+  가드(카드 통째 삭제 방지)도 같은 수리.
 - 제목이 곧 식별자다(plan.md 3.5) — findCard는 정확 제목 비교 후 슬러그 폴백.
   파일명이 아니라 파싱된 제목과 비교하므로 조회 키로 안전하다.
 - **소속/종류 필드(0.4.x, plan.md 3.8)**: `kind: milestone`은 마일스톤 카드(pick 불가,
@@ -66,4 +72,5 @@ sections Map에는 없다 — "헤더=섹션"이라는 자연스러운 모델이
 - 확장(2026-09-19): `hash:281d97d` — doc/raw/2026-09-18.md Case 2 — kind·milestone 필드 문서화 + 종결 소속 가드(쌍 경로)
 - 확장(2026-10-11): `hash:d9423be` — docs/raw/2026-10-11.md Case 1 — 판정 필드 outcome·outcome_at 문서화(verdict 명령, 종결 카드 사후 판정 경로)
 - 확장(2026-11-28): `hash:ee4ad40` — docs/raw/2026-11-28.md Case 4 — 재집기와 WIP 상한 결함, RECLAIMED 흔적, 만료 안내
+- 확장(2026-12-12): `hash:afc6df6`(결함 시점) → 72969cf — [[2026-12-12]] Case 1 — 종결 이중 진실원천: 읽기 정규화(rawStatus)·repairDoneArchiveStatus·lint 스캔
 - 구조 실장: lib/kanban.js parseBody·serializeCard

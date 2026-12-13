@@ -1,6 +1,6 @@
 ---
 status: active
-version_context: "llm-wiki v16 계약(2026-11-28, lib/kanban-watchdog.js · work-loop skill-version 16) — 발행 전"
+version_context: "llm-wiki v16 계약(2026-11-28, lib/kanban-watchdog.js · work-loop skill-version 16) — 0.16.0에 실린다(2026-12-13 발행 준비)"
 tags: [operations, concept]
 aliases: [쿼터 워치독, quota watchdog, usage limit reached, 5 hour rolling window, 쿼터 소진, 밤샘 작업 자동 인계, 발사 프로브, 워치독, 밤샘 워치독, 밤은 보드가 정한다, 워치독 무장 폐지, llm-wiki watchdog, watchdog --pick, watchdog register, watchdog hold, TASK.md hold, 죽은 밤, 할 일 없음 워치독]
 created: 2026-09-24
@@ -123,4 +123,5 @@ confidence: 5
 - [[2026-11-28]] Case 4 — 재집기가 WIP 상한에 막히는 맴돌이(`hash:ee4ad40`)
 - [[2026-11-28]] Case 5 — v16 설계 결정과 대안 A~D, Trade-offs (confidence 5)
 - [[2026-11-28]] Case 6 — 설계 리뷰가 구현 전에 잡은 다섯 구멍
+- [[2026-12-13]] Case 1 — 판정 명령을 실은 4커밋이 push되지 않아 15일간 설치본에 없었던 이유와 원격(v0.15.0)과의 병합 · 포장 산출물 설치 스모크 30단계(판정·집기·재집기·hold/release/register) (`hash:951e348`)
 - 구현: lib/kanban-watchdog.js · lib/overnight.js · skills/work-loop/SKILL.md v16 · test/kanban-watchdog.test.js(20종)

@@ -1,8 +1,8 @@
 ---
 status: active
-version_context: "llm-wiki HEAD+(AGENTS.md 관리 섹션) / 0.6.0–0.9.0(시드 동결 — 관리 섹션 없음)"
+version_context: "llm-wiki HEAD+(AGENTS.md 관리 섹션) / 0.6.0–0.9.0(시드 동결 — 관리 섹션 없음) / 2026-12-13 설치 상태까지 확장"
 tags: [operations, concept, deployment]
-aliases: [지시 전파, 전파 채널, managed section, 관리 섹션, agentsMdSection, seed-time freeze, 시드 동결]
+aliases: [지시 전파, 전파 채널, managed section, 관리 섹션, agentsMdSection, seed-time freeze, 시드 동결, 기계 로컬 수리는 채널이 아니고 기록이다, 기계 로컬 패치, 설치 상태 전파, 수리가 다른 기기로 전달 안 됨, machine-local patch]
 created: 2026-11-09
 confidence: 5
 ---
@@ -26,6 +26,11 @@ confidence: 5
    단계(TASK.md를 `running`으로 바꾸기, heartbeat 적기)는 건너뛰거나 늦을 수 있고, 그것이
    유일한 신호면 밤 전체를 잃는다. 판정은 명령(`llm-wiki watchdog`)으로, 발사 프롬프트는
    그 첫 줄만 따르게 — plan.md 4.1 "지시도 준수 문제도 없다"의 구현.
+6. **기계 로컬 수리는 채널이 아니고 기록이다**(2026-12-13). 차량에 태울 산출물은 지시(스킬
+   사본)만이 아니라 **기계의 설치 상태**(의존성 트리)까지다. 한 기계의 node_modules에 손으로
+   넣은 `--no-save` 패치는 어느 매니페스트에도 없고, git·npm이 실을 산출물이 아니며, 그 기계의
+   설치 상태를 건드리는 자동 경로가 그것을 모르면 영원히 그 기계에만 있다 — README에 적는 것은
+   전달이 아니라 지시다.
 
 ## Details
 
@@ -52,12 +57,20 @@ confidence: 5
   `llm-wiki watchdog register`가 완성형을 출력(베끼는 모델이 요약·누락·옛 버전을 만들 여지 제거)
   ② 제목에 계약 버전을 싣어 부트스트랩이 제목만 비교해 갱신. 같은 날 옛 제어 파일(TASK.md)의
   산문이 사고의 대본이었다 — 방치된 옛 산문도 전파 면이다: CLI가 첫 호출에 본문을 교체한다.
+- **설치 상태도 차량에 태운다**(2026-12-13): 12-06에 한 기계의 qmd 사본에 손으로 넣은 리랭커
+  CUDA 수리 패치(node-llama-cpp 3.22.4)는 7일 뒤 다른 기기에 전혀 전달되지 않았다 — 세 겹으로
+  전달 불가능했다(매니페스트 없음 · node_modules은 git·npm의 산출물이 아님 · 기계마다 qmd를
+  건드리는 유일한 자동 경로인 동반 갱신은 qmd의 버전만 보고 의존성 빌드는 안 봄). 수리는 그
+  경로(자동 갱신 패스)의 소유로 옮겼다 — [[qmd-reranker-fake-oom]]. 보드도 같은 병이 있었다:
+  문서는 12-06에 판정을 철회했는데 종결 마일스톤의 outcome은 `adopted`로 남아 있었다 — 판정은
+  `verdict`로 부착해야 보드에 도착한다.
 
 ## Related
 
 - [[layout-migration]] — 이 개념이 태어나게 한 계약 변화의 본체
 - [[auto-update-copy-source]] — 자동 접점(npm update → syncCopies)의 원형
 - [[quota-watchdog]] — 등록본(동결 사본)·옛 제어 파일 산문이라는 채널 밖의 면과 그 처방
+- [[qmd-reranker-fake-oom]] — 설치 상태(의존성 트리)의 수리가 차량(자동 갱신 패스)에 탄 사례
 - [[agent-cli-contract]] — 조용한 no-op 금지·보고 계약의 뿌리
 
 ## Grounding (References)
@@ -65,3 +78,4 @@ confidence: 5
 - [[2026-11-09]] Case 2 — 전파 갭 사고 3단 원인 사슬(인덱스 오염·의식 스킵·시드 동결) + 관리
   섹션 설계·구현·테스트 7종 (confidence 5)
 - [[2026-11-28]] Case 3·5 — 등록본은 등록 시점 템플릿의 동결 사본, 판정을 지시에서 명령으로(`hash:88291ee`)
+- [[2026-12-13]] Case 3 — 기계 로컬 `--no-save` 패치가 어느 채널에도 없어 7일간 다른 기기에 전달되지 않은 이유(세 겹) (`hash:951e348`)

@@ -15,11 +15,11 @@ llm-wiki 프로젝트의 구조화된 지식 베이스입니다. `docs/raw/` 로
 | [[agent-cli-contract]] | 이 CLI의 1차 사용자는 종료 코드와 출력으로만 판단하는 에이전트다 — 성공 보고는 실제 변경에 묶인다. | CLI 계약, silent no-op, 무조건 성공 보고, 모르는 플래그 거부, unknown flag rejection, validateFlags |
 | [[auto-update-copy-source]] | auto-update의 사본 동기화 소스는 **실행 중인 바이너리의 패키지 루트**다. | 사본 핑퐁, skill copy ping-pong, modified since read, 사본 재동기화, skill-version 회귀, auto-update 사본 동기화, 커밋 훅 사본 회귀 |
 | [[card-file-anatomy]] | 칸반 카드 파일의 내부 계약 — Goal·AC는 센티넬 특별 취급(card.goal·card.ac), sections Map은 나머지만 담는다. kind·milestone 필드는 소속/종류를, outcome·outcome_at은 종결 카드의 사후 판정을 결정한다. | 카드 구조, 카드 파일 형식, sections Map, parseBody, Goal 센티넬, AC 파싱, kind milestone, milestone 필드, 소속 가드, outcome 필드, verdict 명령, 사후 판정 |
-| [[instruct-propagation]] | 패키지가 소비 레포의 에이전트에게 **지시(계약 지식)**를 전달하는 채널 설계. | 지시 전파, 전파 채널, managed section, 관리 섹션, agentsMdSection, seed-time freeze, 시드 동결 |
+| [[instruct-propagation]] | 패키지가 소비 레포의 에이전트에게 **지시(계약 지식)**를 전달하는 채널 설계. | 지시 전파, 전파 채널, managed section, 관리 섹션, agentsMdSection, seed-time freeze, 시드 동결, 기계 로컬 수리는 채널이 아니고 기록이다, 기계 로컬 패치, 설치 상태 전파, 수리가 다른 기기로 전달 안 됨, machine-local patch |
 | [[layout-migration]] | 문서 루트를 `doc/`에서 `docs/`로 전환(0.6.0)하고, 기존 레포는 **첫 llm-wiki 명령에서 자동으로 | docs 전환, doc→docs, layout transition, 레이아웃 전환, 자동 마이그레이션, migrateDocDir, migrate-doc-dir |
 | [[publish-channel-separation]] | 스킬 프롬프트 변경은 git 채널(push + 소비 레포 skills sync)로, CLI 코드 변경은 npm publish로 — | publish 분리, 스킬 채널 분리, 언제 퍼블리시, 배포 타이밍, publish timing, skills sync vs publish, 6.2 원칙 |
 | [[qmd-optional-dependency]] | @tobilu/qmd는 선택 의존성 — 없으면 grep으로 강하하고, 있으면 시맨틱이 더해진다. | semantic search optional, findQmd, QMD 설치 위치 |
-| [[qmd-reranker-fake-oom]] | win32 CUDA에서 qmd `query`의 리랭크 단계가 여유 VRAM과 무관하게 `CUDA error: out of memory`로 프로세스째 죽는 상류 결함 — 트리거는 임베드 컨텍스트 상주 중 `rankAll`, **수리는 node-llama-cpp 3.22.4**(qmd 2.9.0은 3.22.3을 정확 고정이라 아직 못 싣는다). | 리랭커 가짜 OOM, CUDA error out of memory, ggml-cuda.cu:106, ggml-cuda.cu:111, rankAll 크래시, fake OOM, 공존 크래시, win32 CUDA 리랭커, CUDA pool reserved 16 GiB, 리랭크 캐시 가짜 무크래시, qmd node-llama-cpp 버전 고정 |
+| [[qmd-reranker-fake-oom]] | win32 CUDA에서 qmd `query`의 리랭크가 여유 VRAM과 무관하게 `CUDA error: out of memory`로 프로세스째 죽는 node-llama-cpp 3.22.3 결함 — 수리 빌드 3.22.4를 llm-wiki 자동 갱신이 기계마다 적용한다. | 리랭커 가짜 OOM, CUDA error out of memory, ggml-cuda.cu:106, ggml-cuda.cu:111, rankAll 크래시, fake OOM, 공존 크래시, win32 CUDA 리랭커, CUDA pool reserved 16 GiB, 리랭크 캐시 가짜 무크래시, qmd node-llama-cpp 버전 고정, 리랭커 수리 빌드 패치, node-llama-cpp 3.22.4 자동 패치, qmd-nlc-patch, 기계 로컬 패치 되돌려짐, 수리가 다른 기기로 전달 안 됨 |
 | [[quota-watchdog]] | 5시간 rolling 쿼터 소진·세션 사망으로 밤샘 무인 루프가 끊겼을 때 그 밤의 나머지를 자동으로 | 쿼터 워치독, quota watchdog, usage limit reached, 5 hour rolling window, 쿼터 소진, 밤샘 작업 자동 인계, 발사 프로브, 워치독, 밤샘 워치독, 밤은 보드가 정한다, 워치독 무장 폐지, llm-wiki watchdog, watchdog --pick, watchdog register, watchdog hold, TASK.md hold, 죽은 밤, 할 일 없음 워치독 |
 
 ---
@@ -66,4 +66,4 @@ llm-wiki 프로젝트의 구조화된 지식 베이스입니다. `docs/raw/` 로
 - Total patterns: 9
 - Total anti-patterns: 6
 - Total answers: 0
-- Last updated: 2026-12-12
+- Last updated: 2026-12-13
