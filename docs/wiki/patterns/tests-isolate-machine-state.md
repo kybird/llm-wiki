@@ -92,7 +92,9 @@ const autoUpdate = require(path.join(PKG_ROOT, 'lib', 'auto-update'));
 - **수리된 기계에서는 수리가 켜지는 경로를 볼 수 없다.** 패치된 qmd 사본에서는 패치 트리거가
   영원히 "대상 없음"이다. 전제를 되돌린다(전역 qmd 사본에서 `npm i node-llama-cpp@3.22.3
   --no-save` — npm 캐시가 있으면 10초) — 단위·배선 테스트 250/250과 범프까지 마친 뒤에도
-  이 리허설이 첫 검색의 치명적 결함을 찾아냈다([[detached-work-waits-for-owner]]).
+  이 리허설이 첫 검색의 치명적 결함을 찾아냈다([[detached-work-waits-for-owner]]). 도구:
+  `scripts/qmd-cuda-repro/rehearsal-fresh-device.js`(포장 산출물 shim으로 첫 명령을 돌리고
+  떨어진 설치 결과·다음 명령의 보고까지 채집 — 머신 상태 부작용은 스크립트 머리말).
 - **리허설은 소비자가 쓰는 산출물로**: `npm pack` → 임시 prefix에 `npm install -g` → 그
   shim(`llm-wiki.cmd`)을 **진짜 홈·진짜 qmd·진짜 떨어진 설치**로. 진짜 상태를 쓰는 순간
   `LLM_WIKI_STATE_DIR` 밀폐는 쓸 수 없다(그 게이트가 패치·자기 갱신 자체를 끈다) — 대신
